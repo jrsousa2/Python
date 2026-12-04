@@ -29,7 +29,8 @@ pattern2 = r'''
     RowBox[{"q", "/", "a"}
 '''
 
-pattern = 'HarmonicNumber'
+pattern1 = 'polylog'
+pattern2 = 'coth'
 
 # REMOVE ALL WHITESPACE (spaces, tabs, and line breaks) FROM SEARCH STRING
 pattern = re.sub(r'\s+', '', pattern).lower()
@@ -46,7 +47,7 @@ for file in search_path.rglob("*.nb"):
             text = re.sub(r'\s+', '', text).lower()
 
             #if pattern1 in text and pattern2 in text:
-            if pattern in text:    
+            if pattern1 in text and pattern2 in text:    
                 print(file)
 
         except OSError:
