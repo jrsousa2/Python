@@ -12,18 +12,25 @@ sys.path.insert(0, "D:\\Python\\Modules")
 
 import Excel
 
-async def main(Seq, text):
+async def main(Seq, text, lang):
     output = "audio" + str(Seq) + ".mp3"
     path = "D:\\Videos\\n8n\\Sound\\" + output
     if not exists(path):
-       tts = edge_tts.Communicate(text, voice="pt-BR-AntonioNeural", rate="+10%") # , rate="+50%"
+       # tts = edge_tts.Communicate(text, voice="pt-BR-AntonioNeural", rate="+10%") # , rate="+50%"
+       if lang=="BR":
+            tts = edge_tts.Communicate(text, voice="pt-BR-AntonioNeural", rate="+10%")
+       else:     
+            tts = edge_tts.Communicate(text, voice="en-US-AndrewNeural", rate="+10%")
        await tts.save(path)
 
 # MAIN CODE
 async def Creates_audio():
 
+    lang = "EN"
     # OPENS EXCEL FILE TO READ FROM (WRITES TO THE SAME FILE)
-    Excel_infile = r"C:\Users\JR Sousa\Desktop\Rogue Earth.xlsx"
+    # C:\Users\JR Sousa\Desktop\Rogue Earth.xlsx
+    # Excel_infile = r"D:\Videos\n8n\Rogue Earth.xlsx"
+    Excel_infile = r"D:\Videos\n8n\Moon.xlsx"
     # Excel_outfile = r"D:\Videos\Atrizes BR\Atrizes_out.xlsx"
     excelf = Excel.open_excel(Excel_infile,"Sheet1")
     workbook = excelf["file"]
@@ -41,7 +48,7 @@ async def Creates_audio():
           next_row = next_row+1
           Text_value = worksheet.cell(row=next_row, column=Text_col).value
           Seq_value = worksheet.cell(row=next_row, column=Seq_col).value
-          await main(Seq_value, Text_value)
+          await main(Seq_value, Text_value, lang)
 
              
 # CALLS FUNC

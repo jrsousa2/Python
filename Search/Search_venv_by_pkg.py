@@ -16,5 +16,5 @@ for cfg in ROOT.rglob("pyvenv.cfg"):
             if name == PACKAGE:
                 python_exe = venv / "Scripts" / "python.exe"
                 print("Venv:", venv)
-                print("Python:", python_exe)
+                print("Python:", python_exe,"\n")
                 break
