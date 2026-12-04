@@ -1,4 +1,5 @@
 @echo off
+REM THIS CODE WAS CREATD BY JOSE SOUSA
 REM MODEL IS CHOSEN BY AN INPUT PARAMETER AT CALL TIME: 
 REM IT CAN BE: Proteus (Default-no pmt needed) Iris / Nyx / Gaia / Artemis / Theia
 
@@ -7,6 +8,8 @@ REM setlocal enabledelayedexpansion
 
 REM SET ALL INPUT PARAMETERS (CODE SETS A DEFAULT FOR NO PARAMETER PROVIDED)
 REM setlocal
+
+REM #########################################################################
 
 REM ENTER HERE THE DEFAULT MODEL
 set Default_mod=Proteus
@@ -18,7 +21,7 @@ if "%1%"=="" (
 )
 
 REM SET THE BASE DIRECTORY HERE AND THE REST IS MOSTLY AUTOMATICALLY SET
-set Base_dir=F:\Videos\Pobres
+set Base_dir=D:\Videos\Earth
 
 REM SET INPUT AND OUTPUT DIRECTORIES
 set Input_dir=%Base_Dir%\Input
@@ -26,18 +29,27 @@ set Input_dir=%Base_Dir%\Input
 REM THE OUTPUT FOLDER IS NAMED AFTER THE CHOSEN MODEL
 set output_dir=%Base_Dir%\Output_%Sel_model%
 
-REM SET THE DIMENSIONS OF THE UPSCALE
-REM EG (HD=1280X760 / FULL HD=1920X1080)
-
-REM THESE VALES ARE BEING USED (NO NEED TO SPECIFY IF NOT RE-SCALING)
-set dim_Wid=1440
-set dim_Hei=1080
-
 REM DON'T FORGET TO SET THE INPUT/OUTPUT IMAGE TYPE
 set Ext=png
 
-REM RE-SCALING VIDEO
-set Re_scale_YN=Y
+REM #########################################################################
+REM SET THE VARIABLES
+
+REM RE-SCALING VIDEO (IF IT'S SET TO NO, DIMENSIONS ARE NOT USED)
+set Re_scale_YN=N
+
+REM SCALING PARAMETER (MAY BE RESET AUTOMATICALLY)
+REM scale=0:w=960:h=720 → Estimates AI scaling factor to reach the required dimensions.
+REM scale=1 → forces 1× processing (no AI upscaling).
+REM scale=2 → forces 2× AI upscaling.
+REM scale=4 → forces 4× AI upscaling.
+set Scale_factor=1
+
+REM SET THE DIMENSIONS OF THE UPSCALE
+REM EXAMPLE: HD=1280X760 / FULL HD=1920X1080
+REM NO NEED TO SPECIFY IF NOT RE-SCALING OR RE-SCALING AUTOMATICALLY
+set dim_Wid=1280
+set dim_Hei=720
 
 REM IF RE-SCALING THE VIDEO, IT'S EITHER PADDING WITH VERTICAL BARS OR CROPPING VIDEO BASELINES
 set Re_scale_Pad=N
@@ -45,7 +57,7 @@ set Re_scale_Pad=N
 REM IF APPLICABLE, WILL THE ASPECT RATIO FOR THE UPSCALED MATCH THE THE ORIGINAL VIDEO?
 set Aspect_ratio_change=N
 
-REM INPUT QUALITY
+REM INPUT QUALITY (ONLY USED FOR IRIS)
 set Input_quality=low
 
 REM 0=no denoise, 0.1 to 1 (higher=remove more noise)
@@ -82,14 +94,14 @@ set rec_orig_detail=0.4
 
 REM estimate controls motion/temporal analysis depth
 REM It's very expensive computationally
-REM VALUES=8 (slowest) To 1 (fastest)
-set estimate=8
+REM VALUES=1 (fastest) To 8 (slowest) (Default=0)
+set estimate=0
 
 REM VRAM USE AS A PERC OF GPU VRAM
 set vram=0.9
 
 REM INSTANCES (DEFAULT IS 1)
-set instances=3
+set instances=1
 
 REM #########################################################################
 REM #########################################################################
@@ -113,10 +125,9 @@ REM #########################################################################
 REM #########################################################################
 REM NO PMTS BELOW
 
-
 REM MOVES TO C:
 C:
-
+REM CHANGES TO TOPAZ FOLDER
 cd "C:\Program Files\Topaz Labs LLC\Topaz Video AI"
 
 REM SET SYSTEM VARS JUST IN CASE
@@ -156,6 +167,8 @@ if %Re_scale_YN%==Y (
         set Aspect_ratio=
     )
 
+    REM IF RE-SCALING CHOSEND, THIS PMT IS 0
+    set Scale_factor=0
     REM SET RE-SCALING VARIABLE
     set Re_scale=^,scale=w=%dim_Wid%:h=%dim_Hei%:flags=lanczos:threads=0%Aspect_ratio%
 
@@ -165,14 +178,25 @@ if %Re_scale_YN%==Y (
     echo.
     echo Not re-scaling video
     set Re_scale=
+    set Scale_factor=1
 )
 
+REM NEEDED SO AI UPSCALES THE FRAME
+REM THE 2nd UPSCALE IS DONE BY FFMPEG (JUST A TOUCH-UP/ADJUSTMENT)
+if %Re_scale_YN%==Y (
+    if %Scale_factor%==0 (
+        set Scale_pmt=:scale=0:w=%dim_Wid%:h=%dim_Hei%
+    ) else (
+        set Scale_pmt=:scale=%Scale_factor%
+    )
+) else (
+    set Scale_pmt=
+)
 
 REM ##################################################################################
 REM ##################################################################################
 
 REM DEFINE THE 6 MODELS
-
 
 if %Input_quality%==low (
  set Iris_model=iris-3
@@ -180,22 +204,12 @@ if %Input_quality%==low (
  set Iris_model=iris-2
 )
 
-REM NEEDED SO AI UPSCALES THE FRAME
-REM THE 2nd UPSCALE IS DONE BY FFMPEG (JUST A TOUCH-UP/ADJUSTMENT)
-if %Re_scale_YN%==Y (
-set Scale_pmt=:scale=0:w=%dim_Wid%:h=%dim_Hei%
-) else (
-set set Scale_pmt=
-)
-
 REM PROTEUS: GENERAL ENHANCEMENT FOR MOST VIDEOS
-set Proteus="tvai_up=model=prob-4%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=0.1:instances=%instances%%Re_scale%"
-
+set Proteus="tvai_up=model=prob-4%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
 REM IRIS: SPECIAL ENHANCEMENT FOR FACES 
 REM Iris doesn't have pmt: rdt=%rdt% 
 set Iris="tvai_up=model=%Iris_model%%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
-
 
 REM NYX: DEDICATED DENOISING
 set Nyx="tvai_up=model=nyx-3%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
@@ -256,9 +270,11 @@ REM Display the result
 echo Model is: %Model%
 echo.
 
-REM Display the input quality
-echo Input quality is: %Input_quality%
+REM Display the IRIS input quality
+if "%Sel_model%"=="Iris" (
+echo IRIS Input quality is: %Input_quality%
 echo.
+)
 
 echo Recover detail=%rdt%
 echo.
@@ -281,8 +297,8 @@ echo.
 echo Running instances=%instances%
 echo.
 
-REM @FOR TEST
-rem pause
+REM CHECK MODEL
+REM pause
 
 REM #########################################################################
 
