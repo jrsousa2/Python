@@ -6,31 +6,48 @@ import re
 
 # SEARCH PATH
 # search_path = Path(r"D:\Math\13o Paper-Flint")
-search_path = Path(r"D:\Math\12o Paper-Functional")
 
-pattern = '''Cell[BoxData[
- RowBox[{"Log", "[", 
-  RowBox[{"Sin", "[", 
-   RowBox[{"\\[Pi]", " ", "x"}], "]"}],'''
+search_path = Path(r"D:\Math\13o Paper-Flint\A-Simplificada")
+
+# search_path = Path(r"D:\Math\12o Paper-Functional")
 
 pattern = r'''
-RowBox[{"PolyLog", "[",
-RowBox[{"1", ",",
-SuperscriptBox["\[ExponentialE]", "z"]
+    {"PolyLog", "[",
+    RowBox[{"1", ",",
+    SuperscriptBox["\[ExponentialE]", "z"]
 '''
 
+# KW 1
+pattern1 = r'''
+    FractionBox[
+  RowBox[{"2", " ", "\[Pi]", " ", "\[ImaginaryI]", " ", "q"}], "a"]]
+'''
+
+# KW 2
+pattern2 = r'''
+    {"2", " ", "\[Pi]", " ", "\[ImaginaryI]", " ", 
+    RowBox[{"q", "/", "a"}
+'''
+
+pattern = 'HarmonicNumber'
+
 # REMOVE ALL WHITESPACE (spaces, tabs, and line breaks) FROM SEARCH STRING
-pattern = re.sub(r'\s+', '', pattern)
+pattern = re.sub(r'\s+', '', pattern).lower()
+
+pattern1 = re.sub(r'\s+', '', pattern1).lower()
+pattern2 = re.sub(r'\s+', '', pattern2).lower()
 
 for file in search_path.rglob("*.nb"):
-    try:
-        text = file.read_text(encoding="utf-8", errors="ignore")
+    if "" in file.name.lower():
+        try:
+            text = file.read_text(encoding="utf-8", errors="ignore")
 
-        # REMOVE ALL WHITESPACE FROM FILE CONTENT IN MEMORY
-        text = re.sub(r'\s+', '', text)
+            # REMOVE ALL WHITESPACE FROM FILE CONTENT IN MEMORY
+            text = re.sub(r'\s+', '', text).lower()
 
-        if pattern in text:
-            print(file)
+            #if pattern1 in text and pattern2 in text:
+            if pattern in text:    
+                print(file)
 
-    except OSError:
-        pass
+        except OSError:
+            pass
