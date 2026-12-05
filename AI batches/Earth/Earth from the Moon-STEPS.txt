@@ -19,6 +19,26 @@ RUN THE AI ENHANCEMENT - IT TAKES VERY LONG WITH MY NVIDIA GPU
 
 #############################################################################
 
+REASSEMBLING FRAMES INTO VIDEO:
+
+ffmpeg -framerate 24 -i D:\Videos\Earth\Output_Proteus\frame_%04d.png -c:v libx264 -r 24 -pix_fmt yuv420p -y D:\Videos\Earth\earth_from_the_moon_enhanced.mp4
+
+LOSSLESS FORMAT WITH CUDA (MAYBE NECESSARY TO REMOVE FFMPEG FROM GRAPH SETTINGS)
+
+ffmpeg -framerate 24 -hwaccel cuda -i D:\Videos\Earth\Output_Proteus\frame_%04d.png -c:v libx264 -crf 0 -preset veryslow -r 24 -pix_fmt yuv420p D:\Videos\Earth\earth_from_the_moon_enhanced2.mp4
+
+#############################################################################
+
+JOINS AUDIO TRACKS (MUSIC AND NARRATION) TO THE VIDEO
+
+cd D:\Videos\Earth
+
+ffmpeg -i "D:\Videos\Earth\earth_from_the_moon_enhanced2.mp4" -i "D:\Videos\Earth\audio1(US).mp3" -i "E:\MP3\Youtube\Johann Strauss II - The Blue Danube Waltz.mp3" -filter_complex "[1:a]volume=1.0[narration];[2:a]volume=0.15[music];[narration][music]amix=inputs=2:duration=longest:dropout_transition=0[audio]" -map 0:v -map "[audio]" -c:v copy -c:a aac -b:a 192k -shortest "D:\Videos\Earth\earth_from_the_moon_final.mp4"
+
+Luzes da Terra a Noite Vistas da Lua / Earth's Night Lights Seen From the Moon
+
+#############################################################################
+
 
 # OVERLAY "LIKE ICON" TO THE 120 FIRST FRAMES
 ffmpeg -start_number 721 -i D:\Videos\Arosio\Original\frame_%04d.png -i D:\videos\Arosio\Final-Transp.png -frames:v 240 -filter_complex overlay=1012 -start_number 721 -y D:\Videos\Arosio\Output\frame_%04d.png

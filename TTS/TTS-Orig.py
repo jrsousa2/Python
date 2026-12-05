@@ -6,7 +6,7 @@ async def main(lang, txt):
     if lang=="PT":
         tts = edge_tts.Communicate("Olá, isso é um teste de voz.",voice="pt-BR-AntonioNeural")
     else:
-        tts = edge_tts.Communicate(txt, voice="en-US-AndrewNeural")   # rate="+10%" (this speeds up the rhythm)
+        tts = edge_tts.Communicate(txt, voice="en-US-AndrewNeural", rate="-15%")   # rate="+10%" (this speeds up the rhythm)
     await tts.save(fr"D:\Videos\Earth\audio1({lang}).mp3")
 
 txt = """Imagine standing on the surface of the Moon, beneath a pitch-black sky. In front of you, the lunar ground stretches away in every direction: ancient craters, ridges, and fine grey dust, all lit by the distant Sun.
