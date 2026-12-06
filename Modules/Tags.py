@@ -676,7 +676,7 @@ def Album_score(Art,Title,AA,Album,Genre,Has_cover,Wid,Hei,Year_updt):
     Nice_cover_aux = Nice_cover(Album,Genre)
     Alb_not_great = not Greatest_Hits(Album)
     Yr_updt = Year_updt and Alb_by_art_aux
-    # Stdz.Is_DMP3(Arq[i])
+    # Files.Is_DMP3(Arq[i])
     Dim600 = 0
     Dim550 = 0
     Dim500 = 0
