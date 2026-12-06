@@ -15,8 +15,8 @@ import Read_PL
 import Files
 
 
-# USADO PARA ORDENAR COMO OS GENRES APARECEM NA TAG GENRE
-Genre_order_list = ["Brasil","iPhone","Favorite","Easy","Novela","Pop","Rock","Alternative","Hip-Hop","Rap","Searched","Found","Attached","Brazil"]
+# USED TO SET THE ORDER IN WHICH THE DIFFERENT GENRES SHOW UP IN THE GENRE TAG
+Genre_order_list = ["Brasil","iPhone","Favorite","Easy","Novela","Flash House","House","Rock","Hip-Hop","Rap","Disco","Club","Soundtrack","R&B","Pop","Dance","Alternative"]
 
 # Word replacements
 Kw = {}
@@ -316,19 +316,49 @@ def Add_to_tag(track,New_tag,Tag="Genre"):
     # ORDENA A LISTA 
     Cur_lst = order_list(list(Cur_lst),Cur_lst_order)
     Cur_lst_lower = [x.lower() for x in Cur_lst]
+    # INITIALIZES
+    New = New_tag
+    if New and New[0].islower():
+       New = New[0].upper() + New[1:]
     # NEW TO ADD
-    New = New_tag.replace("Brazilian","Brasil")
-    New = New.replace("Rock & Roll","Rock")
-    New = New.replace("Hip Hop","Hip-Hop")
-    New = New.replace("RnB","R&B")
-    New = New.replace("RNB","R&B")
-    New = New.replace("Rhythm & Blues","R&B")
-    New = New.replace("Contemporary","")
-    New = New.replace("Bossanova","Bossa Nova")
+    New = New.casefold().replace("brazilian", "Brasil")
+    New = New.casefold().replace("rock & roll", "Rock")
+    New = New.casefold().replace("alt. rock", "Rock")
+    New = New.casefold().replace("hip hop", "Hip-Hop")
+    New = New.casefold().replace("rnb", "R&B")
+    New = New.casefold().replace("rhythm & blues", "R&B")
+    New = New.casefold().replace("contemporary", "")
+    New = New.casefold().replace("bossanova", "Bossa Nova")
+    New = New.casefold().replace("reggae-pop", "Reggae")
+    New = New.casefold().replace("mpb", "MPB")
+    New = New.casefold().replace("pop", "Pop")
+    New = New.casefold().replace("rock", "Rock")
+    New = New.casefold().replace("dance", "Dance")
+    New = New.casefold().replace("favorite", "Favorite")
+    New = New.casefold().replace("house", "House")
+    New = New.casefold().replace("mpb", "MPB")
+    New = New.casefold().replace("r&b", "R&B")
+    New = New.casefold().replace("eurodance", "Eurodance")
+    New = New.casefold().replace("trance", "Trance")
+    New = New.casefold().replace("iphone", "iPhone")
+    New = New.casefold().replace("live", "Live")
+    New = New.casefold().replace("onehitwonders", "OneHitWonders")
+    New = New.casefold().replace("synth-pop", "Synth-Pop")
+    New = New.casefold().replace("tech house", "Tech House")
+    New = New.casefold().replace("dancehall", "DanceHall")
+    New = New.casefold().replace("slow", "Slow")
+    New = New.casefold().replace("instrumental", "Instrumental")
+    New = New.casefold().replace("synthpop", "SynthPop")
+    New = New.casefold().replace("post punk", "Post Punk")
+    New = New.casefold().replace("hard house", "Hard House")
+    New = New.casefold().replace("deutsch", "Deutsch")
+    New = New.casefold().replace("future house", "Future House")
+    New = New.casefold().replace("j-pop", "J-Pop")
+    New = New.casefold().replace("dance oldskool", "Dance Oldskool")
     if Is_Brasil(Cur_tag):
-       New = New.replace("Latino","Brasil")
-       New = New.replace("Latin","Brasil")
-       New = New.replace("Worldwide","Brasil")
+       New = New.casefold().replace("latino", "Brasil")
+       New = New.casefold().replace("latin", "Brasil")
+       New = New.casefold().replace("worldwide", "Brasil")
     if Is_Fave(Cur_tag):
        New = New.replace("OneHitWonders","")
     New = New.replace("/","\\").strip()

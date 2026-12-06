@@ -1,5 +1,5 @@
 # FIXES DUPE ENTRIES IN THE GENRE TAG
-# FOR EXAMPLE, IF GENRE=Rap/Rap -> GENRE=Rap
+# FOR EXAMPLE, IF GENRE=Rap/Rap -> GENRE=Rap (IT ALSO FIXES THE CASE AND THE ORDER OF THE GENRE)
 
 from os.path import exists
 
@@ -17,6 +17,18 @@ def Genre_count(Genre):
     new_lst = [x for x in lst if x.strip() != ""]
     count = len(new_lst)
     return count
+
+def Genres_changed(old, new):
+    # SPLIT GENRES
+    old_lst = [x.strip() for x in old.split("\\") if x.strip()]
+    new_lst = [x.strip() for x in new.split("\\") if x.strip()]
+
+    # ORDER CASE-INSENSITIVELY
+    old_lst = sorted(old_lst, key=str.casefold)
+    new_lst = sorted(new_lst, key=str.casefold)
+
+    # COMPARE CASE-SENSITIVELY
+    return not (old_lst == new_lst)
 
 def Fix_genre(rows=None):
     # CALLS FUNCTION
@@ -52,9 +64,10 @@ def Fix_genre(rows=None):
         # track = App.GetITObjectByID(*m)
         file_exists = exists(Arq[i])
         if Files.Is_DMP3(Arq[i]) and file_exists and Arq[i]==track.Location:
-           init_count = Genre_count(Genre[i])
+           Cur_Genre = Genre[i]
+           init_count = Genre_count(Cur_Genre)
            if (i+1) % 100==0:
-                print("Checking file",i+1,"of",nbr_files)
+                print("\nChecking file",i+1,"of",nbr_files)
            # THE BELOW FUNCTION FIXES THE GENRE TAG
            # IT CAN BE EITHER THE REMOVAL OF A DUPE ENTRY, OR THE ORDER OF THE GENRES IN THE TAG
            # IF A DUPE WAS FOUND, IT'S ADDED TO A PLAYLIST FOR DOUBLECHECKING
@@ -66,6 +79,8 @@ def Fix_genre(rows=None):
               cnt = cnt + 1
               print(f"\nModified {cnt} files:",Files.file_wo_ext(Arq[i])," -- GENRE:",Genre[i],"->",New_Genre)
               final_count = Genre_count(New_Genre)
+              if Genres_changed(Cur_Genre, New_Genre):
+                 mudou = True
               if init_count>final_count:
                  dupes = dupes + 1
                  Read_PL.Add_track_to_PL(playlists,Dupe_Genre_PL_name,track) 
