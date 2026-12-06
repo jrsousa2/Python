@@ -192,6 +192,8 @@ replacements = {
         "pop": "Pop",
         "rock": "Rock",
         "dance": "Dance",
+        "dance-pop": "Dance\\Pop",
+        "club-house": "Club House",
         "favorite": "Favorite",
         "house": "House",
         "r&b": "R&B",
