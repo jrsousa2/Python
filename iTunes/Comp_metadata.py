@@ -1,10 +1,14 @@
 # COMPARES ITUNES (OR WMP) TAGS WITH ACTUAL FILE METADATA
 # SINCE EYED3 AND TINYTAG PRODUCE THE SAME RESULTS, ONLY TINYTAG IS BEING USED
-# (PREVIOUSLY WAS USING BOTH EYED3 AND TINYTAG)
+# (PREVIOUSLY IT WAS USING BOTH EYED3 AND TINYTAG)
 # IN CASE OF MISMATCH, REWRITES THE TAGS IN ITUNES OR WMP 
 # ITUNES DIDN'T HAVE MATERIAL MISMATCHES WITH TINYTAG (VERY FEW DUE TO SPECIAL CHARS)
 # ALL THE DIFFERENCES WITH WMP HAVE BEEN FIXED (INITIALLY CIRCA 700)
 from os.path import exists
+
+import sys
+sys.path.insert(0, "D:\\Python\\Modules")
+
 import Files
 
 # TENHO QUE PASSAR OS PMTS PARA QUE ELES POSSAM RETORNAR A ROTINA PRINCIPAL
@@ -14,18 +18,16 @@ def Reads_tags(Arq,i,dict_main,tag_app,tag_tiny):
         tag_app[key] = dict_main[key][i]
         tag_tiny[key] = Files.read_tinytag(Arq[i], key)
 
-# A FUNCAO PRINCIPAL
+# THE MAIN FUNCTION
 def Comp(iTunes=True,rows=None):
     # CALLS FUNCTION
     col_names =  ["Arq","Art","Title","AA","Album","Genre", "PID", "Group"] # "Group"
 
     if iTunes:
        import Read_PL
-       # INITIALIZE
-       dict = Read_PL.Init_iTunes()
+       dict = Read_PL.Read_xml(col_names,rows=rows)
        App = dict['App']
        PLs = dict['PLs']
-       dict = Read_PL.Read_xml(col_names,rows=rows)
        df = dict['DF']
     else:   
         import WMP_Read_PL as WMP # type: ignore
@@ -167,5 +169,5 @@ def Comp(iTunes=True,rows=None):
        for key in fixed.keys():
            print("Final:",fixed[key],key,"tags synced")
 
-# CALLS FUNC
+# CALLS FUNCTION
 Comp(iTunes=False,rows=None)

@@ -19,11 +19,10 @@ Log_file = "D:\\Python\\Move_files_log.txt"
 def Call_move(Check_dir=True,rows=None):
     # CALLS FUNCTION
     col_names =  ["Arq","Art","Genre","PID"]
-    # dict = Read_PL.Read_PL(col_names,PL_name=PL_name,PL_nbr=PL_nbr,Do_lib=Do_lib)
     dict = Read_PL.Read_xml(col_names,rows=rows)
-    df = dict['DF']
     App = dict['App']
     playlists = dict['PLs']
+    df = dict['DF']
    
     # TEST LIST CREATION (list comprehension) 
     Arq = [x for x in df['Arq']]

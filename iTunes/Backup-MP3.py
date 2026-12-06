@@ -1,4 +1,4 @@
-# BACK-UP FILES FROM E:\MP3 TO MICROSD CARD (G:\MP3)
+# BACK UP FILES FROM E:\MP3 TO MICROSD CARD (G:\MP3)
 # DELETE FILES WHOSE NAMES DON'T MATCH 
 # COPY FILES IF MODIFIED DATE IS NEWER
 
@@ -21,8 +21,8 @@ def comp_binary(file1, file2):
     return comp
 
 
-Source = r"E:\MP3"
-Dest = r"G:\MP3"
+Source = r"E:\MP3" # THE MP3 DISK PARTITION
+Dest = r"G:\MP3" # THE MICROSD CARD
 
 print("Building source file list")
 Source_tuple = get_Win_files(Source, ".mp3")

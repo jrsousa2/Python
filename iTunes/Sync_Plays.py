@@ -246,7 +246,7 @@ def Sync_plays(PL_name=None,PL_nbr=None,Do_lib=False,rows=None):
        print()
 
     WMP.playlists = None
-    WMP.library = None
+    WMP.library = None 
     WMP.wmp = None   
 
 # CALLS PROGRAM 
