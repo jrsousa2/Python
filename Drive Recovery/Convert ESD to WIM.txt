@@ -1,0 +1,63 @@
+1. Run the following DISM command to list the images in the install.esd file:
+
+dism /Get-WimInfo /WimFile:D:\WIM\install10.esd
+
+Details for image : D:\WIM\install10.esd
+
+Index : 1
+Name : Windows 10 Home Single Language x64
+Description : Windows 10 Home Single Language x64
+Size : 14,475,801,738 bytes
+
+Index : 2
+Name : Windows 10 Home x64
+Description : Windows 10 Home x64
+Size : 14,475,306,058 bytes
+
+Index : 3
+Name : Windows 10 Professional x64
+Description : Windows 10 Professional x64
+Size : 14,788,238,972 bytes
+
+Index : 4
+Name : Windows 10 Enterprise x64
+Description : Windows 10 Enterprise x64
+Size : 14,775,464,853 bytes
+
+Index : 5
+Name : Windows 10 Home Single Language x64 + ExtOffice
+Description : Windows 10 Home Single Language x64 + ExtOffice
+Size : 14,365,477,276 bytes
+
+Index : 6
+Name : Windows 10 Home x64 + ExtOffice
+Description : Windows 10 Home x64 + ExtOffice
+Size : 14,364,981,596 bytes
+
+Index : 7
+Name : Windows 10 Professional x64 + ExtOffice
+Description : Windows 10 Professional x64 + ExtOffice
+Size : 14,677,745,129 bytes
+
+Index : 8
+Name : Windows 10 Enterprise x64 + ExtOffice
+Description : Windows 10 Enterprise x64 + ExtOffice
+Size : 14,667,988,307 bytes
+
+Index : 9
+Name : Windows 10 Enterprise LTSC x64
+Description : Windows 10 Enterprise LTSC x64
+Size : 13,860,825,583 bytes
+
+Index : 10
+Name : Windows 10 Enterprise LTSC x64 + ExtOffice
+Description : Windows 10 Enterprise LTSC x64 + ExtOffice
+Size : 13,744,493,727 bytes
+
+2. Convert install.esd to install.wim:
+Choose the index of the image you want to extract from the list provided in the previous step. 
+Then run:
+
+dism /Export-Image /SourceImageFile:D:\WIM\install10.esd /SourceIndex:2 /DestinationImageFile:D:\WIM\install.wim /Compress:Max /CheckIntegrity
+
+

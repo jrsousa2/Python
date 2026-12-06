@@ -1,0 +1,18 @@
+1. Obtain the index number of your Windows installation (e.g., Home, Pro, etc.)​
+You can do that using this command BELOW
+DISM /get-wiminfo /wimfile:"D:\wim\install.wim"
+
+2. Obtain info about the image:
+Dism /Get-ImageInfo /ImageFile:D:\WIM\winre.wim /index:1
+
+
+2. Obtain info about the image:
+Dism /Get-ImageInfo /ImageFile:\\?\GLOBALROOT\device\harddisk0\partition4\Recovery\WindowsRE\winre.wim /index:1
+
+DISM /get-wiminfo /wimfile:"D:\wim\boot10x64.wim"
+
+DISM /get-wiminfo /wimfile:"D:\wim\boot.wim"
+
+Dism /Mount-Wim /WimFile:D\WIM\install.wim /index:2 /MountDir:D:\Wmount\windows
+
+DISM /get-wiminfo /wimfile:"D:\wim\install_win11.wim"

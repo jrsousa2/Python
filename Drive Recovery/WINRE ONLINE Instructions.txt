@@ -1,0 +1,45 @@
+ONLINE QUER DIZER NO DRIVE C:\, ENQUANTO O CPD ESTA RODANDO FUNCIONANDO
+OFFLINE EH QUANDO O CPD EH INICIADO EM MODO DE RECOVERY
+
+D:\iTunes>dir "C:\windows\system32\Recovery"
+ Volume in drive C is Windows
+ Volume Serial Number is 7789-AAC0
+
+ Directory of C:\windows\system32\Recovery
+
+07/May/2024  11:55 PM    <DIR>          .
+07/May/2024  11:55 PM    <DIR>          ..
+19/May/2024  05:17 PM             1,140 ReAgent.xml
+26/Nov/2019  12:55 AM             1,111 ReAgent_Merged.xml1
+               2 File(s)          2,251 bytes
+               2 Dir(s)  62,527,213,568 bytes free
+
+##################################
+
+sources\install.wim
+
+1. First you need to determine the index number of your Windows installation (e.g., Home, Pro, etc.)​
+You can do that using this command BELOW
+​
+DISM /get-wiminfo /wimfile:"D:\wim\install.wim"
+
+2. Run Command Prompt as Administrator, then type the following command:
+(WHERE INDEX IS THE NUMBER FROM PREVIOUS STEP, IN THIS CASE 2)
+
+DISM /mount-wim /wimfile:"D:\WIM\ms_install.wim" /index:1 /mountdir:"D:\Wmount"
+
+# COPY ORIGINAL REWIN.WIM TO WINDOWS DIRECTORY
+COPY D:\WIM\winre.wim C:\Windows\System32\Recovery\winre.wim
+
+del C:\Windows\System32\Recovery\winre_orig.wim
+
+# ISSO AQUI VAI ELIMINAR OS ARQUIVOS, NAO EH POSSIVEL DELETAR SEM FAZER ISSO
+DISM /unmount-wim /mountdir:D:\Wmount2 /commit
+
+reagentc /disable
+
+reagentc /setreimage /path C:\Windows\System32\Recovery
+
+reagentc /enable
+
+reagentc /info

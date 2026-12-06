@@ -1,0 +1,181 @@
+Re Env:
+reagentc /info
+
+reagentc /enable
+
+Command to disable pwd requirement:
+netplwiz (tem que entrar a pwd)
+
+CHANGE ADM PWD:
+control /name Microsoft.UserAccounts
+
+GO TO RECOVERY:
+control /name Microsoft.Recovery
+
+CONTROL PANEL:
+control
+
+Backup and Restore (windows 7)
+
+WINDOWS UPDATES shortcut:
+control /name Microsoft.WindowsUpdate
+
+ADVANCED START UP:
+Start up from a device or disc, change your PC firmware
+settings or restore windows from a system Image
+
+CMD LINE FOR ADVANCED START UP:
+shutdown /r /o
+
+REMOVE APPLICATIONS FROM CMD LINE:
+wmic:
+
+Get product list (colocar wmic na frente se chamado fora do wmic environment):
+product get name
+
+DESINSTAR (omitir wmic SE issued direto do DOS prompt)
+product where name="HP ePrint Windows Driver" call uninstall
+
+FINDSTR: Cannot open Duplicate finders\DigitalVolcano Duplicate Cleaner Pro\v5.16 RePack\cdanielo11.txt
+
+Right-click Start>Command Prompt(admin) 
+Type in the following: 
+diskpart 
+list volume 
+select volume 3 
+Replace 3 with the number of the volume which is assigned a drive letter. (259MB) 
+remove letter="Z" 
+
+
+
+##############################################################################
+Desinstalado(@)
+
+D:\iTunes>wmic
+wmic:root\cli>wmic product get name
+wmic - Alias not found.
+wmic:root\cli>product get name
+
+Name
+Aplicativo Itaú
+Apple Application Support (32-bit)
+Apple Application Support (64-bit)
+Apple Mobile Device Support
+Apple Software Update
+Bonjour
+calibre 64bit
+D3DX10
+DisableMSDefender (@)
+dupeGuru Music Edition
+Duplicate Cleaner Pro 5.18.0.0
+HP ePrint Windows Driver (@)
+HP PC Hardware Diagnostics UEFI
+HP Recovery Manager (@)
+HP Software Framework
+Intel(R) Chipset Device Software
+Intel(R) Management Engine Components
+Intel(R) Management Engine Components
+Intel(R) Management Engine Driver
+Intel(R) ME UninstallLegacy
+Intel(R) PRO/Wireless Driver
+Intel(R) Rapid Storage Technology
+Intel(R) Serial IO
+Intel(R) Trusted Connect Service Client x64
+Intel(R) Trusted Connect Service Client x86
+Intel(R) WiDi
+Intel(R) WiDi Software Asset Manager
+Intel(R) Wireless Bluetooth(R)
+Intelr PROSet/Wireless WiFi Software
+iTunes
+Java 8 Update 65 (64-bit)
+Java Auto Updater
+Java(TM) 6 Update 24
+Kits Configuration Installer
+Microsoft Application Error Reporting
+Microsoft ASP.NET MVC 4 Runtime
+Microsoft HEVC Media Extension Installation for Microsoft.HEVCVideoExtension_1.0.2512.0_x64__8wekyb3d8bbwe (x64)
+Microsoft Office Access MUI (English) 2010
+Microsoft Office Access Setup Metadata MUI (English) 2010
+Microsoft Office Excel MUI (English) 2010
+Microsoft Office Groove MUI (English) 2010
+Microsoft Office InfoPath MUI (English) 2010
+Microsoft Office Office 32-bit Components 2010
+Microsoft Office OneNote MUI (English) 2010
+Microsoft Office Outlook MUI (English) 2010
+Microsoft Office PowerPoint MUI (English) 2010
+Microsoft Office Professional Plus 2010
+Microsoft Office Proof (English) 2010
+Microsoft Office Proof (French) 2010 (@)
+Microsoft Office Proof (Spanish) 2010 (@)
+Microsoft Office Proofing (English) 2010
+Microsoft Office Publisher MUI (English) 2010
+Microsoft Office Shared 32-bit MUI (English) 2010
+Microsoft Office Shared MUI (English) 2010
+Microsoft Office Shared Setup Metadata MUI (English) 2010
+Microsoft Office Word MUI (English) 2010
+Microsoft Update Health Tools
+Microsoft VC++ redistributables repacked.
+Microsoft VC++ redistributables repacked.
+Microsoft Visual C++ 2005 Redistributable
+Microsoft Visual C++ 2005 Redistributable
+Microsoft Visual C++ 2005 Redistributable
+Microsoft Visual C++ 2005 Redistributable (x64)
+Microsoft Visual C++ 2005 Redistributable (x64)
+Microsoft Visual C++ 2008 Redistributable - x64 9.0.30729.17
+Microsoft Visual C++ 2008 Redistributable - x64 9.0.30729.6161
+Microsoft Visual C++ 2008 Redistributable - x86 9.0.21022
+Microsoft Visual C++ 2008 Redistributable - x86 9.0.30729.17
+Microsoft Visual C++ 2008 Redistributable - x86 9.0.30729.4148
+Microsoft Visual C++ 2008 Redistributable - x86 9.0.30729.6161
+Microsoft Visual C++ 2010  x64 Redistributable - 10.0.40219
+Microsoft Visual C++ 2010  x86 Redistributable - 10.0.40219
+Microsoft Visual C++ 2012 x64 Additional Runtime - 11.0.61030
+Microsoft Visual C++ 2012 x64 Minimum Runtime - 11.0.61030
+Microsoft Visual C++ 2012 x86 Additional Runtime - 11.0.61030
+Microsoft Visual C++ 2012 x86 Minimum Runtime - 11.0.61030
+Microsoft Visual C++ 2013 x64 Additional Runtime - 12.0.40660
+Microsoft Visual C++ 2013 x64 Minimum Runtime - 12.0.40660
+Microsoft Visual C++ 2013 x86 Additional Runtime - 12.0.40660
+Microsoft Visual C++ 2013 x86 Minimum Runtime - 12.0.40660
+Microsoft Visual C++ 2019 X64 Additional Runtime - 14.27.29016
+Microsoft Visual C++ 2019 X64 Minimum Runtime - 14.27.29016
+Microsoft Visual C++ 2019 X86 Additional Runtime - 14.27.29016
+Microsoft Visual C++ 2019 X86 Minimum Runtime - 14.27.29016
+Microsoft Visual Studio 2010 Tools for Office Runtime (x64)
+Microsoft WSE 3.0
+Movie Maker
+MSVCRT
+MSVCRT110
+MSVCRT110_amd64
+Photo Common
+Photo Gallery
+Python 3.8.3 Add to Path (64-bit)
+Python 3.8.3 Core Interpreter (64-bit)
+Python 3.8.3 Development Libraries (64-bit)
+Python 3.8.3 Documentation (64-bit)
+Python 3.8.3 Executables (64-bit)
+Python 3.8.3 pip Bootstrap (64-bit)
+Python 3.8.3 Standard Library (64-bit)
+Python 3.8.3 Tcl/Tk Support (64-bit)
+Python 3.8.3 Test Suite (64-bit)
+Python 3.8.3 Utility Scripts (64-bit)
+Python Launcher
+SharpKeys
+swMSM
+Texmaker 5.1.4 (64-bit)
+Universal CRT Redistributable
+Update for Windows 10 for x64-based Systems (KB5001716)
+UpdateAssistant
+VS Script Debugging Common
+Windows Live Communications Platform
+Windows Live Essentials
+Windows Live Installer
+Windows Live Photo Common
+Windows Live PIMT Platform
+Windows Live SOXE
+Windows Live SOXE Definitions
+Windows Live UX Platform
+Windows Live UX Platform Language Pack
+
+
+wmic:root\cli>

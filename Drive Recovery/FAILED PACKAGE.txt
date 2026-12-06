@@ -1,0 +1,99 @@
+2024-01 Security Update for Windows 10 Version 22H2 for x64-based Systems (KB5034441)
+
+There were some problems installing updates, but we'll try again later. If you keep seeing this and want to search the web or contact support for information, this may help: (0x80070643)
+
+
+O KB5034441 acima na verdade instala KB5034232 (e provavelmente mais algum):
+KB5034232: Compatibility update for installing and recovering Windows 10, version 21H2 and 22H2: January 9, 2024
+
+Link to the package is Chrome under Rec Partition
+
+Download (NAO INSTALA)
+UpdateID
+2bd78f62-5d7e-4a19-914a-907b6b077a59	
+Download Updates
+2024-01 Dynamic Update for Windows 10 Version 21H2 for x64-based Systems (KB5034232)
+windows10.0-kb5034232-x64_ff4651e9e031bad04f7fa645dc3dee1fe1435f38.cab
+
+
+INSTRUCTIONS:
+
+1. Create a mount directory and mount install.wim: (ESSE PODE PULAR, INDEX TEM QUER SER 2, HOME EDITION)
+
+md D:\Wmount\windows
+(DON'T RUN)Dism /Mount-Wim /WimFile:D:\WIM\install.wim /index:2 /MountDir:D:\Wmount\windows
+
+2. Obter info sobre a imagem:
+DISM /get-wiminfo /wimfile:"D:\wim\winre.wim"
+
+Deployment Image Servicing and Management tool
+Version: 10.0.19041.3636
+
+Details for image : D:\wim\winre.wim
+
+Index : 1
+Name : Microsoft Windows Recovery Environment (x64)
+Description : Microsoft Windows Recovery Environment (x64)
+Size : 1,745,181,489 bytes
+
+The operation completed successfully.
+
+3. Mount the Windows RE Image file from your mounted image. (USA O INDEX OBTIDO ACIMA, 1)
+
+md D:\Wmount\winre 
+Dism /Mount-Wim /WimFile:D:\WIM\winre.wim /index:1 /MountDir:D:\Wmount\winre
+
+4. VERIFY WHICH PACKAGES YOU HAVE.
+To verify the installation of this update, use DISM /Get-Packages to ensure Safe OS Dynamic Update package is present on WinRE.
+
+Dism /Image:D:\Wmount\Winre /Get-Packages
+
+
+5. Download the required update package and add it to your recovery image. (LINK IN CHROME)
+
+Dism /Add-Package /Image:D:\Wmount\Winre /PackagePath:"D:\WIM\windows10.0-kb5034232-x64_ff4651e9e031bad04f7fa645dc3dee1fe1435f38.cab"
+
+6. Close all applications that might be accessing files from the image, including File Explorer.
+Commit the changes and unmount the Windows RE image:
+
+Dism /Unmount-Image /MountDir:"D:\Wmount\winre" /Commit
+
+7. Find the location of the image:
+
+reagentc /info
+
+8. Use DISM to get version information about the winre.wim image located in the path returned by ReagentC in the previous step. Make sure to add the WinRE image name and image index number to the path when you run the command:
+(AQUI EH INDEX 1 MESMO, NAO MUDA)
+
+Dism /Get-ImageInfo /ImageFile:\\?\GLOBALROOT\device\harddisk0\partition4\Recovery\WindowsRE\winre.wim /index:1
+
+(obtido anteriormente, mas coincide com o tutorial)
+\\?\GLOBALROOT\device\harddisk0\partition4\Recovery\WindowsRE
+
+Resultado ANTES DO UPDATE:
+
+Index : 1
+Name : Microsoft Windows Recovery Environment (x64)
+Description : Microsoft Windows Recovery Environment (x64)
+Size : 1,789,579,783 bytes
+WIM Bootable : No
+Architecture : x64
+Hal : <undefined>
+Version : 10.0.10240
+ServicePack Build : 16384
+ServicePack Level : 0
+Edition : WindowsPE
+Installation : WindowsPE
+ProductType : WinNT
+ProductSuite :
+System Root : WINDOWS
+Directories : 3411
+Files : 15189
+Created : 10/Jul/2015 - 7:44:29 AM
+Modified : 10/Jul/2015 - 7:44:30 AM
+Languages : en-US (Default)
+The operation completed successfully.
+
+9. Notice the reported version. 
+
+

@@ -1,0 +1,41 @@
+GET ATTRIBUTES OF PARTITION:
+
+select part <#>
+detail part 
+
+Attrib 0x8000000000000001 is a bitmask that represents specific properties :
+
+Bit 63 (0x8000000000000000): Indicates that the volume is read-only.
+Bit 0 (0x0000000000000001): Reserved, usually not used for specific attributes.
+
+#########################################################################
+
+CHANGE PARTITION TO HIDDEN & READ-ONLY:
+
+gpt attributes =0x8000000000000001
+
+#########################################################################
+
+REMOVE HIDDEN & READ-ONLY:
+?
+
+#########################################################################
+
+SET ID OF PARTITION:
+
+select part 4 
+set id=DE94BBA4-06D1-4D40-A16A-BFD50179D6AC
+
+#########################################################################
+
+GET ID OF PARTITION:
+
+select partition 4
+detail partition
+
+Partition 4
+Type    : ebd0a0a2-b9e5-4433-87c0-68b6b72699c7
+Hidden  : No
+Required: No
+Attrib  : 0000000000000000
+Offset in Bytes: 166091669504

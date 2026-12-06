@@ -1,0 +1,138 @@
+ONLINE QUER DIZER NO DRIVE C:\, ENQUANTO O CPD ESTA RODANDO FUNCIONANDO
+OFFLINE EH QUANDO O CPD EH INICIADO EM MODO DE RECOVERY
+
+NAO SEI SE ISSO DAQUI CONTINUA ATUALIZADO, PODE SER QUE SIM
+
+Particao ta desativada. Para ativar basta fazer:
+
+APONTAR PARA O LOCAL DA IMAGEM WINRE.WIM:
+6. reagentc /setreimage /path \\?\GLOBALROOT\device\harddisk0\partition4\Recovery\WindowsRE
+
+7. Re-enable the WinRE environment 
+reagentc /enable 
+
+PARECE QUE AO REINICIAR O OS ATRIBUI LETRA E O WINRE FICA ATIVO. MAS NAO QUERO ISSO.
+
+
+####################################################################################
+
+AFTER FOLLOWING THE INSTRUCTIONS OF THE ONLINE RECOVERY ENVIRONMENT, DO THIS:
+
+Check the Winre.wim IMAGE
+
+DISM /Get-WimInfo /WimFile:C:\mount\Windows\System32\Recovery\winre.wim
+
+D:\iTunes>DISM /Get-WimInfo /WimFile:D:\WIM\winre.wim
+
+Deployment Image Servicing and Management tool
+Version: 10.0.19041.3636
+
+Details for image : C:\mount\Windows\System32\Recovery\winre.wim
+
+Index : 1
+Name : Microsoft Windows Recovery Environment (x64)
+Description : Microsoft Windows Recovery Environment (x64)
+Size : 1,789,579,783 bytes
+
+The operation completed successfully.
+
+################################################################################
+
+Here's the full recipe:
+
+1. Select recovery partition and assign letter H: to it 
+NAO PRECISA ASSIGN LETTER AT ALL
+SE ASSIGN LETTER, A LETRA VAI FICAR APARECENDO O TEMPO TODO NO WINDOWS EXPLORER
+
+diskpart 
+list disk 
+select disk 0 
+list partition 
+select part 4 
+# assign letter=H (NAO PRECISA)
+
+2. Create WinRE directories in the partition: 
+ 
+mkdir H:\Recovery\WindowsRE\  
+
+ 
+3. Copy the Winre.wim image to the partition
+
+COPY D:\WIM\winre.wim H:\Recovery\WindowsRE\ 
+ 
+4. Set GUID for the partition to mark it as "Recovery" type (0 is for main disk) 
+
+diskpart 
+list disk 
+select disk 0 
+list partition 
+select part 4 
+set id=DE94BBA4-06D1-4D40-A16A-BFD50179D6AC 
+
+5. Disable WinRE (in case the "online" WinRE is already enabled) 
+
+reagentc /disable 
+
+6. Set the WinRE image 
+
+reagentc /setreimage /path R:\Recovery\WindowsRE\ 
+
+AQUI AO INVES DA LETRA TENTAR:
+reagentc /setreimage /path \\?\GLOBALROOT\device\harddisk0\partition4\Recovery\WindowsRE
+
+
+7. Re-enable the WinRE environment 
+
+reagentc /enable 
+
+8. Doublecheck if the WinRE is active: 
+
+D:\iTunes>reagentc /info 
+
+Windows Recovery Environment (Windows RE) and system reset configuration 
+
+Information: 
+
+    Windows RE status:         Enabled 
+    Windows RE location:       \\?\GLOBALROOT\device\harddisk0\partition4\Recovery\WindowsRE 
+    Boot Configuration Data (BCD) identifier: f15f803a-0bde-11ef-a1bf-f622ec6acd69 
+    Recovery image location: 
+    Recovery image index:      0 
+    Custom image location: 
+    Custom image index:        0 
+
+REAGENTC.EXE: Operation Successful. 
+
+9. Remove the letter from volume: 
+
+diskpart 
+list disk 
+select disk 0 
+list volume 
+select volume 4 
+remove letter=R 
+
+10. Doublecheck again if the WinRE is active: 
+
+D:\iTunes>reagentc /info 
+
+Windows Recovery Environment (Windows RE) and system reset configuration 
+
+Information: 
+ 
+
+    Windows RE status:         Disabled 
+    Windows RE location:       \\?\GLOBALROOT\device\harddisk0\partition4\Recovery\WindowsRE 
+    Boot Configuration Data (BCD) identifier: f15f803a-0bde-11ef-a1bf-f622ec6acd69 
+    Recovery image location: 
+    Recovery image index:      0 
+    Custom image location: 
+    Custom image index:        0
+
+...
+...
+REAGENTC.EXE: Operation Successful
+
+
+Check:
+dir C:\Windows\System32\Recovery\winre.wim

@@ -1,0 +1,33 @@
+Computer Parts
+
+Depot International Plano, TX 75074 https://www.depotintl.com/ Contact information
+
+HPI@depotintl.com
+
+IT Products and Solutions A CPW Family Company Houston TX 77086 Tel: 715-330-4402
+
+Email: hphelp@itpas.com https://www.itpas.com/hp.html
+
+VIKING COMPUTER PARTS INC BURNSVILLE, MN http://www.vikingcomputerparts.com   Tel: 844/313-2577 EMAIL: sales@vikingcomputerparts.com
+
+TKO Electronics, Inc. Westlake Village, CA tel: 877-219-6228 or 818-879- 2233 Email:
+
+HPParts@ExpressPoint.com http://www.tkoelectronics.com
+
+I have been noticing a strange behavior on my computer for a few weeks now, but Windows Defender and a few other AV's I have tried haven't picked up anything (FRST64, KVRT, MSERT, etc.).
+
+The malware-like behavior coincided with the installation of a generic battery bought on Amazon, but I am not convinced that it's the ultimate cause of the issues. It's worth mentioning this though because when I tried to calibrate the darn battery all sorts of bugs and crashes and failures happened when I unplugged the computer and I gave up on calibrating the battery (it has since been successfully calibrated though). My computer is an HP n101-dx, bought in 2016 if I'm not mistaken. It has windows 10 version 22H2. In the HP hardware test program, the computer passes all the tests, no hardware component fails (wi-fi, audio, keyboard, memory, CPU, disk, battery, etc.)
+
+Back to the virus issue, the reason I suspect it may be infected by a virus is because at times windows media player fails playing music (it starts well but then the sound breaks up). The buttons also act up, flickering, and they don't respond to commands. The same happens in iTunes, and in that case sometimes it freezes too.
+
+At times iTunes also launches by itself and starts to "play" some random song (breaking up too). It's a total nightmare, I have struggled for a long time now trying to figure out what the issue is but I simply can't tell what the root cause is (it's hell, I can't enjoy music on my computer anymore as I work).
+
+Another strange behavior is that at times I can't drag a tab on Chrome and change its position. At the onset of the issues, the virus affect was even worse than that (e.g., the keyboard would stop responding, but that is not happening anymore, the OSD volume controls would pop-up in Youtube, VLC -- something that had never occurred before the onset). I have run sfc /scannow, and the system image is intact.
+
+I have used programs downloaded from Vuze before, but I tried to choose the most trustworthy ones (they have since been uninstalled though). I am a bit paranoid about that being the culprit, but it's not a certainty. I also suspected that my audio drivers might be out-of-date, and when I run the windows audio troubleshooter it says that my audio drivers are generic. I then went and re-installed the files from the HP website, but the troubleshooter still says it is generic (I see the update date under properties though).
+
+I'm very puzzled why these issues only affect WMP and iTunes, but not Chrome right now, that's what makes me suspect of a virus.
+
+Aside from some of the malfunctions that I cited, the computer otherwise runs mostly smoothly (thank god). Can someone please give me some clues?
+
+Edit: It seems the battery is not normal (it's brand new and it's showing only 88% of charge while plugged even after it passed the calibration):

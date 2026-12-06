@@ -73,7 +73,7 @@ def Call_proper(rows=None):
               for key in proper_dic:
                   if main_dic[i][key] != proper_dic[key] and proper_dic[key] != '':
                      to_fix_dic[key].append(i)
-           if (i+1) % 1000==0:
+           if (i+1) % 2000==0:
                print("Checked",i+1,"of",nbr_files) 
 
     # SAINDO DO LOOP
