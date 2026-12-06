@@ -1,0 +1,29 @@
+BELOW IS THE OLD WAY
+
+sources\install.wim
+
+1. First you need to determine the index number of your Windows installation (e.g., Home, Pro, etc.)​
+You can do that using this command BELOW
+​
+DISM /get-wiminfo /wimfile:"F:\WIM\install.wim"
+
+2. Run Command Prompt as Administrator, then type the following command:
+(WHERE INDEX IS THE NUMBER FROM PREVIOUS STEP, IN THIS CASE 2)
+
+DISM /mount-wim /wimfile:"D:\WIM\ms_install.wim" /index:1 /mountdir:"F:\Wmount"
+
+# COPY ORIGINAL REWIN.WIM TO WINDOWS DIRECTORY
+COPY F:\WIM\winre.wim C:\Windows\System32\Recovery\winre.wim
+
+del C:\Windows\System32\Recovery\winre_orig.wim
+
+# ISSO AQUI VAI ELIMINAR OS ARQUIVOS, NAO EH POSSIVEL DELETAR SEM FAZER ISSO
+DISM /unmount-wim /mountdir:D:\Wmount2 /commit
+
+reagentc /disable
+
+reagentc /setreimage /path C:\Windows\System32\Recovery
+
+reagentc /enable
+
+reagentc /info

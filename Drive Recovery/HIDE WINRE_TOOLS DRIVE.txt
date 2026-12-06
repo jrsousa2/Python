@@ -1,0 +1,19 @@
+DISKPART> list vol
+
+  Volume ###  Ltr  Label        Fs     Type        Size     Status     Info
+  ----------  ---  -----------  -----  ----------  -------  ---------  --------
+  Volume 0     C   Windows      NTFS   Partition    154 GB  Healthy    Boot
+  Volume 1     D   SSD_DATA     NTFS   Partition    730 GB  Healthy
+  Volume 2     E   SSD_MP3      NTFS   Partition    522 GB  Healthy
+  Volume 3     F   SSD_SOFTWAR  NTFS   Partition    454 GB  Healthy
+  Volume 4                      FAT32  Partition    260 MB  Healthy    System
+  Volume 5     H   WINRE_TOOLS  NTFS   Partition   1138 MB  Healthy    Hidden
+  Volume 6     G   MICROSD      NTFS   Removable    476 GB  Healthy
+  Volume 7     I   RECOVERY     FAT32  Removable     32 GB  Healthy
+  Volume 8     J   MINITOOL     FAT32  Removable     14 GB  Healthy
+
+RUN AS ADMIN:
+
+select volume 5
+remove letter=H
+exit

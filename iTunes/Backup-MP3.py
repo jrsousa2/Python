@@ -1,6 +1,9 @@
 # BACK UP FILES FROM E:\MP3 TO MICROSD CARD (G:\MP3)
-# DELETE FILES WHOSE NAMES DON'T MATCH 
-# COPY FILES IF MODIFIED DATE IS NEWER
+# BACKUP WILL MIRROR E:
+# COPY FILES IN E: THAT HAVE CHANGED (SINCE THE LAST BACKUP) TO G:
+# (THAT IS, COPY FILES IF MODIFIED DATE IS NEWER)
+# COPY FILES THAT ARE IN E: BUT NOT IN G:
+# DELETE FILES (FROM G:) WHOSE NAMES DON'T MATCH (ARE IN G: BUT NOT IN E:)
 
 import os
 from shutil import copy2
@@ -56,7 +59,7 @@ print("There are",nbr_comm_files,"files in common\n")
 
 # Map back to original-case items from orig_set
 # THESE ARE THE FILES TO BE COMPARED
-print("Building list of source common files\n")
+print("\nBuilding list of source common files\n")
 files_src = [x for (x,y) in Source_tuple if x[6:] in common_files]
 
 # TAKES FILES IN THE SAME ORDER THAT THEY OCCUR IN THE SOURCE (NO NEED TO SORT ANYMORE)

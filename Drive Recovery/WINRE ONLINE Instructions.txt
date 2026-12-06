@@ -1,5 +1,5 @@
-ONLINE QUER DIZER NO DRIVE C:\, ENQUANTO O CPD ESTA RODANDO FUNCIONANDO
-OFFLINE EH QUANDO O CPD EH INICIADO EM MODO DE RECOVERY
+ONLINE QUER DIZER NO DRIVE C:\, ENQUANTO O COMPUTADOR ESTA RODANDO E FUNCIONANDO
+OFFLINE EH QUANDO O COMPUTADOR EH INICIADO EM MODO DE RECOVERY
 
 D:\iTunes>dir "C:\windows\system32\Recovery"
  Volume in drive C is Windows
@@ -14,32 +14,485 @@ D:\iTunes>dir "C:\windows\system32\Recovery"
                2 File(s)          2,251 bytes
                2 Dir(s)  62,527,213,568 bytes free
 
-##################################
+###################################################################################
 
-sources\install.wim
+VERIFY IF WINRE I HAVE IN F: IS THE RIGHT ONE:
 
-1. First you need to determine the index number of your Windows installation (e.g., Home, Pro, etc.)​
-You can do that using this command BELOW
-​
-DISM /get-wiminfo /wimfile:"D:\wim\install.wim"
+You can verify it by comparing the Windows version, build, architecture, and servicing revision inside the winre.wim on F: with your currently installed Windows 10.
 
-2. Run Command Prompt as Administrator, then type the following command:
-(WHERE INDEX IS THE NUMBER FROM PREVIOUS STEP, IN THIS CASE 2)
+The important distinction: Windows Update may have updated the WinRE image used by your current installation without updating the separate copy you saved on F:.
 
-DISM /mount-wim /wimfile:"D:\WIM\ms_install.wim" /index:1 /mountdir:"D:\Wmount"
+1. Check your installed Windows version
+Open Command Prompt and run:
+DISM /Online /Get-CurrentEdition
 
-# COPY ORIGINAL REWIN.WIM TO WINDOWS DIRECTORY
-COPY D:\WIM\winre.wim C:\Windows\System32\Recovery\winre.wim
+F:\>DISM /Online /Get-CurrentEdition
 
-del C:\Windows\System32\Recovery\winre_orig.wim
+Deployment Image Servicing and Management tool
+Version: 10.0.19041.3636
 
-# ISSO AQUI VAI ELIMINAR OS ARQUIVOS, NAO EH POSSIVEL DELETAR SEM FAZER ISSO
-DISM /unmount-wim /mountdir:D:\Wmount2 /commit
+Image Version: 10.0.19045.6466
 
-reagentc /disable
+Current edition is:
+
+Current Edition : Core
+
+The operation completed successfully.
+
+#####################################################################################
+
+THEN: 
+
+1) reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v DisplayVersion
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion
+    DisplayVersion    REG_SZ    22H2
+
+2) reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v CurrentBuild
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion
+    CurrentBuild    REG_SZ    19045
+
+3) reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v UBR
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion
+    UBR    REG_DWORD    0x1942
+
+These give you the edition, release, build, and update revision of your installed Windows.
+
+###################################################################################
+
+Check the WinRE image on F:
+First, inspect its metadata:
+
+DISM /Get-WimInfo /WimFile:"F:\WIM\winre.wim"
+
+Deployment Image Servicing and Management tool
+Version: 10.0.19041.3636
+
+Details for image : F:\WIM\winre.wim
+
+Index : 1
+Name : Microsoft Windows Recovery Environment (x64)
+Description : Microsoft Windows Recovery Environment (x64)
+Size : 2,244,440,228 bytes
+
+The operation completed successfully.
+
+This reports its architecture and image version. It is a useful first check, but it doesn't tell us the complete servicing revision.
+
+###################################################################################
+
+Inspect the actual Windows build inside winre.wim
+Assuming the file is F:\WIM\winre.wim, run Command Prompt as Administrator:
+
+mkdir F:\WinREMount
+
+DISM /Mount-Image /ImageFile:"F:\WIM\winre.wim" /Index:1 /MountDir:"F:\WinREMount" /ReadOnly
+
+###################################################################################
+
+Then load the image's offline registry:
+
+reg load HKLM\WinRE_SOFTWARE "F:\WinREMount\Windows\System32\Config\SOFTWARE"
+
+###################################################################################
+
+QUERY ITS VERSION INFO:
+
+1) reg query "HKLM\WinRE_SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v ProductName
+
+HKEY_LOCAL_MACHINE\WinRE_SOFTWARE\Microsoft\Windows NT\CurrentVersion
+    ProductName    REG_SZ    Windows (TM) 10 Preinstallation Environment
+
+2) reg query "HKLM\WinRE_SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v DisplayVersion
+
+ERROR: The system was unable to find the specified registry key or value.
+
+
+3) reg query "HKLM\WinRE_SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v CurrentBuild
+
+HKEY_LOCAL_MACHINE\WinRE_SOFTWARE\Microsoft\Windows NT\CurrentVersion
+    CurrentBuild    REG_SZ    19041
+
+4) reg query "HKLM\WinRE_SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v UBR
+
+HKEY_LOCAL_MACHINE\WinRE_SOFTWARE\Microsoft\Windows NT\CurrentVersion
+    UBR    REG_DWORD    0x1
+
+###################################################################################
+
+How to interpret the results
+- Architecture: should match your installed Windows (most likely x64).
+- CurrentBuild: should match the Windows 10 build family currently installed.
+- DisplayVersion: should be compatible with your installed release.
+- UBR: identifies the cumulative servicing revision. A lower value in the saved image means it may be older than your current Windows installation.
+
+
+####################################################################################
+
+Your winre.wim is Windows 10 x64, build 19041, whereas your installed Windows is Windows 10 22H2, build 19045.6466.
+
+That tells us the image on F: is older than your installed Windows. However, it does not automatically mean it is incompatible.
+
+Here's the comparison:
+Property		Installed Windows	winre.wim on F:
+Architecture		x64 (expected)		x64
+Release			22H2			Not reported
+Build			19045			19041
+Update revision (UBR)	6466			1
+Edition			Core (Home)		Windows PE
+
+####################################################################################
+
+RUN THIS IN POWERSHELL:
+
+(Get-Item "F:\WinREMount\Windows\System32\winpeshl.exe").VersionInfo.FileVersion
+10.0.19041.1 (WinBuild.160101.0800)
+
+###################################################################################
+
+When finished, unload the registry and unmount the image:
+
+reg unload HKLM\WinRE_SOFTWARE
+
+DISM /Unmount-Image /MountDir:"F:\WinREMount" /Discard
+
+####################################################################################
+
+copy "F:\WIM\winre.wim" "F:\WIM\winre_original.wim"
+copy "F:\WIM\winre.wim" "F:\WIM\winre_updated.wim"
+
+#####################################################################################
+
+Your saved F:\WIM\winre.wim is an old, unserviced image. Its winpeshl.exe reports 10.0.19041.1, while your installed Windows is 22H2, build 19045.6466.
+
+Your ESU enrollment changes which updates are applicable: Microsoft explicitly includes Windows 10 ESU in the applicability of its November 2026 WinRE update, KB5135080. That update targets WinRE version 10.0.19041.7844. 
+Microsoft Support+1
+
+
+There is one complication: your earlier reagentc /info showed WinRE disabled and no registered WinRE location. Microsoft's automatic KB5135080 update requires a registered recovery environment and a recovery partition with sufficient free space. So we should not expect Windows Update to automatically service the separate file on F:. 
+Microsoft Support
+
+The exact package to use
+Microsoft's November 10, 2026 Safe OS Dynamic Update is:
+
+####################################################################################
+
+First, let's check whether your WinRE image is still mounted.
+
+F:\>DISM /Get-MountedImageInfo
+
+Deployment Image Servicing and Management tool
+Version: 10.0.19041.3636
+
+Mounted images:
+
+Mount Dir : F:\WinREMount
+Image File : F:\WIM\winre.wim
+Image Index : 1
+Mounted Read/Write : No
+Status : Needs Remount
+
+The operation completed successfully.
+
+####################################################################################
+
+The image is mounted read-only and its status is Needs Remount. We cannot apply the update in this state.
+
+Next, run just this command as Administrator:
+DISM /Remount-Image /MountDir:"F:\WinREMount"
+
+####################################################################################
+
+CHECK STATUS AGAIN:
+
+F:\>DISM /Get-MountedImageInfo
+
+Deployment Image Servicing and Management tool
+Version: 10.0.19041.3636
+
+Mounted images:
+
+Mount Dir : F:\WinREMount
+Image File : F:\WIM\winre.wim
+Image Index : 1
+Mounted Read/Write : No
+Status : Ok
+
+The operation completed successfully.
+
+####################################################################################
+
+Status is now Ok, but the image is still read-only.
+
+We must preserve your original winre.wim and service a separate copy.
+
+Next command only:
+
+F:\>DISM /Unmount-Image /MountDir:"F:\WinREMount" /Discard
+
+Deployment Image Servicing and Management tool
+Version: 10.0.19041.3636
+
+Unmounting image
+[==========================100.0%==========================]
+The operation completed successfully.
+
+####################################################################################
+
+MAKE A COPY:
+
+COPY "F:\WIM\winre.wim" "F:\WIM\winre_updated.wim"
+
+####################################################################################
+
+MOUNT AS READ/WRITE:
+
+DISM /Mount-Image /ImageFile:"F:\WIM\winre_updated.wim" /Index:1 /MountDir:"F:\WinREMount"
+
+####################################################################################
+
+The next command, after the mount succeeds, is to apply the CAB:
+
+F:\>DISM /Image:"F:\WinREMount" /Add-Package /PackagePath:"F:\WIM\windows10.0-kb5131095-x64_4384cb370b7093297a60367a035e7a992a3fb0ba.cab"
+
+Deployment Image Servicing and Management tool
+Version: 10.0.19041.3636
+
+Image Version: 10.0.19041.3562
+
+Processing 1 of 1 - Adding package Package_for_SafeOSDU~31bf3856ad364e35~amd64~~19041.7844.1.13
+[==========================100.0%==========================]
+The operation completed successfully.
+
+####################################################################################
+
+VERIFY THE UPDATED WINRE IN PS
+
+(Get-Item "F:\WinREMount\Windows\System32\winpeshl.exe").VersionInfo.FileVersion
+10.0.19041.1 (WinBuild.160101.0800)
+
+####################################################################################
+
+Let's verify whether KB5131095 was actually installed.
+
+Run just this:
+DISM /Image:"F:\WinREMount" /Get-Packages /Format:Table
+
+The key lines are:
+
+Image Version: 10.0.19041.7844
+
+Package_for_SafeOSDU ... 19041.7844.1.13
+State: Installed
+
+####################################################################################
+
+Next, let's verify the image's integrity:
+
+DISM /Image:"F:\WinREMount" /Cleanup-Image /CheckHealth
+
+Deployment Image Servicing and Management tool
+Version: 10.0.19041.3636
+
+Image Version: 10.0.19041.7844
+
+No component store corruption detected.
+The operation completed successfully.
+
+####################################################################################
+
+unmount and save the update:
+DISM /Unmount-Image /MountDir:"F:\WinREMount" /Commit
+
+
+This commits the changes to F:\WIM\winre_updated.wim, not your original image.
+
+####################################################################################
+
+Verify the saved image version:
+
+DISM /Get-WimInfo /WimFile:"F:\WIM\winre_updated.wim"
+
+Deployment Image Servicing and Management tool
+Version: 10.0.19041.3636
+
+Details for image : F:\WIM\winre_updated.wim
+
+Index : 1
+Name : Microsoft Windows Recovery Environment (x64)
+Description : Microsoft Windows Recovery Environment (x64)
+Size : 2,687,763,129 bytes
+
+The operation completed successfully.
+
+####################################################################################
+
+Next, remount the saved image read-only for verification:
+
+DISM /Mount-Image /ImageFile:"F:\WIM\winre_updated.wim" /Index:1 /MountDir:"F:\WinREMount" /ReadOnly
+
+####################################################################################
+
+Confirm that Package_for_SafeOSDU is still Installed at version 19041.7844.
+
+DISM /Image:"F:\WinREMount" /Get-Packages /Format:Table
+
+Confirmed. The saved image is 19041.7844, and Package_for_SafeOSDU is installed.
+
+####################################################################################
+
+unmount it. Since this is a read-only verification mount, discard is correct:
+
+DISM /Unmount-Image /MountDir:"F:\WinREMount" /Discard
+
+####################################################################################
+
+CHECK IF FILE EXISTS:
+
+dir C:\Windows\System32\Recovery\winre.wim
+
+####################################################################################
+
+COPY IMAGE TO C:
+
+copy "F:\WIM\winre_updated.wim" "C:\Windows\System32\Recovery\winre.wim"
+
+####################################################################################
+
+FINAL CMDS:
 
 reagentc /setreimage /path C:\Windows\System32\Recovery
 
-reagentc /enable
+reagentc /info
+Windows Recovery Environment (Windows RE) and system reset configuration
+Information:
+
+    Windows RE status:         Enabled
+    Windows RE location:       \\?\GLOBALROOT\device\harddisk0\partition4\Recovery\WindowsRE
+    Boot Configuration Data (BCD) identifier: fb812eee-185b-11ef-a1e0-5820b17a9f75
+    Recovery image location:
+    Recovery image index:      0
+    Custom image location:
+    Custom image index:        0
+
+REAGENTC.EXE: Operation Successful.
+
+####################################################################################
+
+WinRE is enabled and registered on harddisk0\partition4.
+
+However, we need to confirm that Windows is actually using the updated image we copied, rather than an older copy already on the recovery partition.
+
+Next command:
+dir /a C:\Windows\System32\Recovery\winre.wim
+
+####################################################################################
+
+check the image actually registered on the recovery partition:
+
+BELOW DOESN'T RUN
+dir /a \\?\GLOBALROOT\device\harddisk0\partition4\Recovery\WindowsRE\winre.wim
+
+USE THIS INSTEAD (PARTITION 4 IS DRIVE H: AS CONFIRMED IN DISKPART)
+dir /a H:\Recovery\WindowsRE\winre.wim
+
+####################################################################################
+
+The recovery partition still contains the old November 2024 image (483 MB). We need to replace it with the updated image (654 MB).
+
+There is enough free space to copy the new image alongside the old one first, preserving the original until the copy is verified.
+
+Next command:
+copy "C:\Windows\System32\Recovery\winre.wim" "H:\Recovery\WindowsRE\winre_new.wim
+
+####################################################################################
+
+UNHIDE OLD FILE:
+
+attrib -h -s H:\Recovery\WindowsRE\winre.wim
+
+RENAME IT TO OLD:
+
+ren H:\Recovery\WindowsRE\winre.wim winre_old.wim
+
+NOW WE HAVE:
+
+H:\>dir /s *.wim
+ Volume in drive H is WINRE_TOOLS
+ Volume Serial Number is 9F3F-3040
+
+ Directory of H:\Recovery\WindowsRE
+
+06/Dec/2026  05:51 PM       653,969,834 winre_new.wim
+12/Nov/2024  02:09 PM       483,258,431 winre_old.wim
+               2 File(s)  1,137,228,265 bytes
+
+RENAME THE NEW FILE:
+
+ren H:\Recovery\WindowsRE\winre_new.wim winre.wim
+
+H:\>dir /s *.wim
+ Volume in drive H is WINRE_TOOLS
+ Volume Serial Number is 9F3F-3040
+
+FINALLY:
+
+ Directory of H:\Recovery\WindowsRE
+
+06/Dec/2026  05:51 PM       653,969,834 winre.wim
+12/Nov/2024  02:09 PM       483,258,431 winre_old.wim
+               2 File(s)  1,137,228,265 bytes
+
+####################################################################################
+
+Now restore the Hidden and System attributes on the new winre.wim, as the original had them.
+
+Next command:NO NEED TO DO THIS
+attrib +h +s H:\Recovery\WindowsRE\winre.wim
 
 reagentc /info
+Windows Recovery Environment (Windows RE) and system reset configuration
+Information:
+
+    Windows RE status:         Enabled
+    Windows RE location:       \\?\GLOBALROOT\device\harddisk0\partition4\Recovery\WindowsRE
+    Boot Configuration Data (BCD) identifier: fb812eee-185b-11ef-a1e0-5820b17a9f75
+    Recovery image location:
+    Recovery image index:      0
+    Custom image location:
+    Custom image index:        0
+
+REAGENTC.EXE: Operation Successful.
+
+#####################################################################################
+
+DISM /Get-WimInfo /WimFile:"H:\Recovery\WindowsRE\winre.wim" /Index:1
+
+Deployment Image Servicing and Management tool
+Version: 10.0.19041.3636
+
+Details for image : H:\Recovery\WindowsRE\winre.wim
+
+Index : 1
+Name : Microsoft Windows Recovery Environment (x64)
+Description : Microsoft Windows Recovery Environment (x64)
+Size : 2,687,763,129 bytes
+WIM Bootable : No
+Architecture : x64
+Hal : <undefined>
+Version : 10.0.19041
+ServicePack Build : 7844
+ServicePack Level : 0
+Edition : WindowsPE
+Installation : WindowsPE
+ProductType : WinNT
+ProductSuite :
+System Root : WINDOWS
+Directories : 4453
+Files : 18745
+Created : 07/Dec/2019 - 2:11:48 AM
+Modified : 06/Dec/2026 - 5:51:08 PM
+Languages :
+        en-US (Default)
+

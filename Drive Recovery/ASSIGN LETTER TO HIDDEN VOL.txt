@@ -1,0 +1,7 @@
+diskpart
+list volume
+
+Identify the hidden volume, then:
+select volume N
+assign letter=H
+exit
