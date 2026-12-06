@@ -38,7 +38,7 @@ def Fix_genre(rows=None):
     Reordered_Genre_PL_name = "B-Reordered_Genre"
     if len(Arq)>0:
         Dupe_Genre_PL = Read_PL.Create_PL(Dupe_Genre_PL_name,recreate="N")
-        Reordered_Genre_PL = Read_PL.Create_PL(Reordered_Genre_PL_name,recreate="N")
+        # Reordered_Genre_PL = Read_PL.Create_PL(Reordered_Genre_PL_name,recreate="N")
 
     # BREAK LINE
     print()
@@ -71,10 +71,10 @@ def Fix_genre(rows=None):
                  Read_PL.Add_track_to_PL(playlists,Dupe_Genre_PL_name,track) 
               else:
                   reordered = reordered + 1
-                  Read_PL.Add_track_to_PL(playlists,Reordered_Genre_PL_name,track)   
+                  # Read_PL.Add_track_to_PL(playlists,Reordered_Genre_PL_name,track)   
     # THE END
     print("\nAdded",dupes,"files with dupe genres to the playlist") 
     print("Added",reordered,"files with reordered genres to the playlist\n")          
 
 # CALLS FUNC
-Fix_genre(rows=7000)
+Fix_genre(rows=None)
