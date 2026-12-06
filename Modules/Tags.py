@@ -177,6 +177,44 @@ Nice_lst.append('soundtrack')
 Nice_lst.append(' ost ')
 Nice_lst.append('motion picture')
 
+# GENRE STANDARDIZATION REPLACEMENTS
+replacements = {
+        "brazilian": "Brasil",
+        "rock & roll": "Rock",
+        "alt. rock": "Alternative\\Rock",
+        "hip hop": "Hip-Hop",
+        "rnb": "R&B",
+        "rhythm & blues": "R&B",
+        "contemporary": "",
+        "bossanova": "Bossa Nova",
+        "reggae-pop": "Reggae\\Pop",
+        "mpb": "MPB",
+        "pop": "Pop",
+        "rock": "Rock",
+        "dance": "Dance",
+        "favorite": "Favorite",
+        "house": "House",
+        "r&b": "R&B",
+        "eurodance": "Eurodance",
+        "euro-disco": "Eurodisco",
+        "trance": "Trance",
+        "iphone": "iPhone",
+        "live": "Live",
+        "onehitwonders": "OneHitWonders",
+        "synth-pop": "Synth-Pop",
+        "tech house": "Tech House",
+        "dancehall": "Dancehall",
+        "slow": "Slow",
+        "instrumental": "Instrumental",
+        "synthpop": "SynthPop",
+        "post punk": "Post Punk",
+        "hard house": "Hard House",
+        "deutsch": "Deutsch",
+        "future house": "Future House",
+        "j-pop": "J-Pop",
+        "dance oldskool": "Dance Oldskool"
+    }
+
 # CONVERTE CARACTERES ESPECIAIS PARA ANSI
 # TB SUBSTITUI CARACTERES COMO $ PARA s ETC.
 def Replace_letters(Str):
@@ -300,67 +338,61 @@ def order_list(original_list, order_list):
     # otherwise by the original order of the element in the original list
     return sorted(original_list, key=lambda element: order_dict.get(element, len(order_list)))
 
-# adds or initiates the genre
-def Add_to_tag(track,New_tag,Tag="Genre"):
-    # Updates Genre
+# DOES A SEARCH AND REPLACE OF EACH SINGLE GENRE ENTRY
+# IT WORKS ON A SINGLE GENRE ENTRY, NOT THE WHOLE TAG, WHICH HAS MULTIPLE VALUES
+def stdz_genre(Genre, Is_Brasil_vl, Is_Fave_vl):
+
+    if Genre and Genre[0].islower():
+       Genre = Genre[0].upper() + Genre[1:]
+
+    for old, new in replacements.items():
+        if Genre.casefold() == old.casefold():
+            Genre = new
+            break
+
+    if Is_Brasil_vl and Genre.casefold() in ["latino", "latin", "worldwide"]:
+        Genre = "Brasil"
+
+    if Is_Fave_vl and Genre.casefold() == "onehitwonders":
+        Genre = ""
+
+    return Genre
+
+# ADDS TO, FIXES THE CASE, OR INITIALIZES THE GENRE (OR GROUPING)
+# THE TAG IS MODIFIED INSIDE THIS FUNCTION, IF APPLICABLE
+def Add_to_tag(track,New_tag,Tag="Genre",Updt_whole_tag=False):
     # CURRENT VALUE
     tag_assign = {"Genre": track.Genre, "Group": track.Grouping}
     Cur_tag = tag_assign[Tag]
+    Is_Brasil_vl = Is_Brasil(Cur_tag)
+    Is_Fave_vl = Is_Fave(Cur_tag)
     # CORRIGE AS BARRAS DE / PARA \     
     Cur = Cur_tag.replace(" / ","\\").strip()
     Cur = Cur.replace("/","\\").strip()
     Cur = Cur.replace(" \\ ","\\").strip()
     Cur_lst = Cur.split("\\")
+    
+    # USED TO REMEMBER THE ORDER OF THE ELEMENTS IN THE LIST
     Cur_lst_order = Cur_lst
+    
+    # REMOVES POSSIBLE DUPLICATE VALUE
     Cur_lst = set(Cur_lst)
-    # ORDENA A LISTA 
+    
+    # RE-ORDERS THE LIST SO VALUES APPEAR IN THE PRIOR ORDER THEY HAD
     Cur_lst = order_list(list(Cur_lst),Cur_lst_order)
     Cur_lst_lower = [x.lower() for x in Cur_lst]
-    # INITIALIZES
-    New = New_tag
-    if New and New[0].islower():
-       New = New[0].upper() + New[1:]
-    # NEW TO ADD
-    New = New.casefold().replace("brazilian", "Brasil")
-    New = New.casefold().replace("rock & roll", "Rock")
-    New = New.casefold().replace("alt. rock", "Rock")
-    New = New.casefold().replace("hip hop", "Hip-Hop")
-    New = New.casefold().replace("rnb", "R&B")
-    New = New.casefold().replace("rhythm & blues", "R&B")
-    New = New.casefold().replace("contemporary", "")
-    New = New.casefold().replace("bossanova", "Bossa Nova")
-    New = New.casefold().replace("reggae-pop", "Reggae")
-    New = New.casefold().replace("mpb", "MPB")
-    New = New.casefold().replace("pop", "Pop")
-    New = New.casefold().replace("rock", "Rock")
-    New = New.casefold().replace("dance", "Dance")
-    New = New.casefold().replace("favorite", "Favorite")
-    New = New.casefold().replace("house", "House")
-    New = New.casefold().replace("mpb", "MPB")
-    New = New.casefold().replace("r&b", "R&B")
-    New = New.casefold().replace("eurodance", "Eurodance")
-    New = New.casefold().replace("trance", "Trance")
-    New = New.casefold().replace("iphone", "iPhone")
-    New = New.casefold().replace("live", "Live")
-    New = New.casefold().replace("onehitwonders", "OneHitWonders")
-    New = New.casefold().replace("synth-pop", "Synth-Pop")
-    New = New.casefold().replace("tech house", "Tech House")
-    New = New.casefold().replace("dancehall", "DanceHall")
-    New = New.casefold().replace("slow", "Slow")
-    New = New.casefold().replace("instrumental", "Instrumental")
-    New = New.casefold().replace("synthpop", "SynthPop")
-    New = New.casefold().replace("post punk", "Post Punk")
-    New = New.casefold().replace("hard house", "Hard House")
-    New = New.casefold().replace("deutsch", "Deutsch")
-    New = New.casefold().replace("future house", "Future House")
-    New = New.casefold().replace("j-pop", "J-Pop")
-    New = New.casefold().replace("dance oldskool", "Dance Oldskool")
-    if Is_Brasil(Cur_tag):
-       New = New.casefold().replace("latino", "Brasil")
-       New = New.casefold().replace("latin", "Brasil")
-       New = New.casefold().replace("worldwide", "Brasil")
-    if Is_Fave(Cur_tag):
-       New = New.replace("OneHitWonders","")
+
+    # IF TO UPDATE THE WHOLE TAG, FLAG IS TRUE
+    if Updt_whole_tag and Tag=="Genre":
+        Cur_lst = [stdz_genre(x,Is_Brasil_vl,Is_Fave_vl) for x in Cur_lst]
+    
+    # STANDARDIZES THE VALUES
+    # THE TAG VALUE TO ADD (GENRE OR GROUPING)
+    if New_tag and Tag=="Genre":
+       New = stdz_genre(New_tag,Is_Brasil_vl,Is_Fave_vl)
+    else:
+        New = New_tag
+
     New = New.replace("/","\\").strip()
     New_lst = New.split("\\")
 
@@ -368,11 +400,11 @@ def Add_to_tag(track,New_tag,Tag="Genre"):
     New_lst = [x.strip() for x in New_lst]
     
     for i in range(len(New_lst)):
-        aux = New_lst[i].lower().strip()
-        if aux != "" and aux not in Cur_lst_lower:
+        tag_vl_stdz = New_lst[i].lower().strip()
+        if tag_vl_stdz != "" and tag_vl_stdz not in Cur_lst_lower:
            Cur_lst.append(New_lst[i])
     
-    # ORDENA A LISTA 
+    # ORDERS THE LIST SO VALUES APPEAR IN THE ORDER SET AT THE TOP
     Cur_lst_ordered = order_list(Cur_lst,Genre_order_list)
 
     # REMOVE BLANKS
@@ -380,28 +412,27 @@ def Add_to_tag(track,New_tag,Tag="Genre"):
        Cur_lst_ordered.remove("")
 
     # FINAL
-    Str = "\\".join(Cur_lst_ordered)
-    if Str != "":
-       Str = Str + "\\"
-    if Str == Cur_tag:
-       Str = "" 
-    if Str != "":
+    Updt_tag = "\\".join(Cur_lst_ordered)
+    if Updt_tag != "":
+       Updt_tag = Updt_tag + "\\"
+    if Updt_tag == Cur_tag:
+       Updt_tag = "" 
+    if Updt_tag != "":
        # check if the tag is valid
        if Tag.lower() in local_tags_dict:
           # get the attribute name from the dictionary
           attr_name = local_tags_dict[Tag.lower()]
           # update the attribute value of the track object dynamically
-          setattr(track, attr_name, Str)
+          setattr(track, attr_name, Updt_tag)
        else:
-          print("Invalid tag in function Add_to_tag()")
-    return Str
-    # images_collec = img_func[srch_type](srch_ID).images
+          print("Invalid tag value in function Add_to_tag()")
+    return Updt_tag
 
-# adds or initiates the genre
+# REMOVES A VALUE FROM A TAG
 # FULL_MATCH MEANS THE REM_TAG (VALUE TO BE REMOVED) NEEDS TO BE AN ELEMENT OF THE TAG LIST OF VALUES
-# NOT FULL_MATCH MEANS REM_TAG CAN BE FOUND IN ANY ELEMENT OF THE TAG LIST OF VALUES
+# NOT FULL_MATCH MEANS REM_TAG CAN BE FOUND IN ANY ELEMENT OF THE TAG'S LIST OF VALUES
 def Rem_from_tag(track,Rem_tag,Tag="Genre",Full_match=True):
-    # Updates Genre
+    # LIST
     Rem_lst = [x.lower().strip() for x in Rem_tag]
     # CURRENT VALUE
     tag_assign = {"Genre": track.Genre, "Group": track.Grouping}
@@ -422,21 +453,21 @@ def Rem_from_tag(track,Rem_tag,Tag="Genre",Full_match=True):
     # ORDENA A LISTA 
     # Cur_lst_ordered = order_list(Cur_lst,Genre_order_list)
     # FINAL
-    Str = "\\".join(New_lst)
-    if Str != "":
-       Str = Str + "\\"
-    if Str == Cur_tag:
-       Str = "" 
-    if Str != "":
+    Updt_tag = "\\".join(New_lst)
+    if Updt_tag != "":
+       Updt_tag = Updt_tag + "\\"
+    if Updt_tag == Cur_tag:
+       Updt_tag = "" 
+    if Updt_tag != "":
        # check if the tag is valid
        if Tag.lower() in local_tags_dict:
           # get the attribute name from the dictionary
           attr_name = local_tags_dict[Tag.lower()]
           # update the attribute value of the track object dynamically
-          setattr(track, attr_name, Str)
+          setattr(track, attr_name, Updt_tag)
        else:
           print("Invalid tag in function Handle_tag()")
-    return Str
+    return Updt_tag
 
 # Updates Genre 
 def Uptd_genre(playlists,track,New_genre,Updt_cnt,arq):

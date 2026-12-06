@@ -50,7 +50,6 @@ def Fix_genre(rows=None):
     Reordered_Genre_PL_name = "B-Reordered_Genre"
     if len(Arq)>0:
         Dupe_Genre_PL = Read_PL.Create_PL(Dupe_Genre_PL_name,recreate="N")
-        # Reordered_Genre_PL = Read_PL.Create_PL(Reordered_Genre_PL_name,recreate="N")
 
     # BREAK LINE
     print()
@@ -58,6 +57,7 @@ def Fix_genre(rows=None):
     cnt = 0
     dupes = 0
     reordered = 0
+    changed = 0
     for i in range(nbr_files):
         m = PID[i]
         track = App.LibraryPlaylist.Tracks.ItemByPersistentID(*m)
@@ -68,28 +68,31 @@ def Fix_genre(rows=None):
            init_count = Genre_count(Cur_Genre)
            if (i+1) % 100==0:
                 print("\nChecking file",i+1,"of",nbr_files)
+           
            # THE BELOW FUNCTION FIXES THE GENRE TAG
-           # IT CAN BE EITHER THE REMOVAL OF A DUPE ENTRY, OR THE ORDER OF THE GENRES IN THE TAG
-           # IF A DUPE WAS FOUND, IT'S ADDED TO A PLAYLIST FOR DOUBLECHECKING
-           New_Genre = Tags.Add_to_tag(track,"",Tag="Genre")
-           # THE LOGIC HERE IS THAT IF THE GENRE CHANGES, THEN A DUPE WORD WAS REMOVED
-           # SINCE ONLY A BLANK WAS BEING ADDED TO THE GENRE
+           # IT CAN BE EITHER THE REMOVAL OF A DUPE ENTRY, OR THE ORDER OR CASE OF THE ENTRIES IN THE TAG
+           # IF A DUPE IS FOUND, IT'S ADDED TO A PLAYLIST FOR DOUBLECHECKING
+           # IT'S NOT ADDING A NEW ENTRY TO THE TAG (THE ARG IS A BLANK)
+           # IF THE GENRE CHANGES (NOT BLANK), IT WAS TWEAKED 
            # WE STILL CHECK THE COUNTS, BECAUSE MAYBE JUST A "/" WAS ADDED (OR THE ORDER CHANGED)
-           if New_Genre != "":
+
+           New_Genre = Tags.Add_to_tag(track,"",Tag="Genre", Updt_whole_tag=True)
+           if New_Genre:
               cnt = cnt + 1
               print(f"\nModified {cnt} files:",Files.file_wo_ext(Arq[i])," -- GENRE:",Genre[i],"->",New_Genre)
               final_count = Genre_count(New_Genre)
-              if Genres_changed(Cur_Genre, New_Genre):
+              if Genres_changed(Cur_Genre, New_Genre) and "synth-pop" not in Cur_Genre.lower():
+                 changed = changed + 1
                  mudou = True
               if init_count>final_count:
                  dupes = dupes + 1
                  Read_PL.Add_track_to_PL(playlists,Dupe_Genre_PL_name,track) 
               else:
                   reordered = reordered + 1
-                  # Read_PL.Add_track_to_PL(playlists,Reordered_Genre_PL_name,track)   
+
     # THE END
     print("\nAdded",dupes,"files with dupe genres to the playlist") 
-    print("Added",reordered,"files with reordered genres to the playlist\n")          
+    print("Added",changed,"files with changed genres to the playlist\n")          
 
 # CALLS FUNC
-Fix_genre(rows=None)
+Fix_genre(rows=10000)
