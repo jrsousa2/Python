@@ -1,5 +1,5 @@
-REM THIS CODE WAS CREATD BY JOSE SOUSA
 @echo off
+REM THIS CODE WAS CREATD BY JOSE SOUSA
 REM MODEL IS CHOSEN BY AN INPUT PARAMETER AT CALL TIME: 
 REM IT CAN BE: Proteus (Default-no pmt needed) Iris / Nyx / Gaia / Artemis / Theia
 
@@ -101,7 +101,7 @@ REM VRAM USE AS A PERC OF GPU VRAM
 set vram=0.9
 
 REM INSTANCES (DEFAULT IS 1)
-set instances=3
+set instances=1
 
 REM #########################################################################
 REM #########################################################################
@@ -205,7 +205,7 @@ if %Input_quality%==low (
 )
 
 REM PROTEUS: GENERAL ENHANCEMENT FOR MOST VIDEOS
-set Proteus="tvai_up=model=prob-4%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=0.1:instances=%instances%%Re_scale%"
+set Proteus="tvai_up=model=prob-4%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
 REM IRIS: SPECIAL ENHANCEMENT FOR FACES 
 REM Iris doesn't have pmt: rdt=%rdt% 
@@ -270,9 +270,11 @@ REM Display the result
 echo Model is: %Model%
 echo.
 
-REM Display the input quality
-echo Input quality is: %Input_quality%
+REM Display the IRIS input quality
+if "%Sel_model%"=="Iris" (
+echo IRIS Input quality is: %Input_quality%
 echo.
+)
 
 echo Recover detail=%rdt%
 echo.
@@ -296,7 +298,7 @@ echo Running instances=%instances%
 echo.
 
 REM CHECK MODEL
-pause
+REM pause
 
 REM #########################################################################
 
