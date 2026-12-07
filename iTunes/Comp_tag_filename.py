@@ -11,11 +11,11 @@ import Files
 Log_file = "D:\\Python\\Sync_Tag_vs_file_log.txt"
 
 # 1o ADICIONA TRACKS NA PLAYLIST
-def file_vs_tags(PL_name=None,PL_nbr=None,Do_lib=False):
+def file_vs_tags(rows=None):
 
    # CALLS FUNCTION
     col_names =  ["Arq", "ID"]
-    dict = Read_PL.Read_PL(col_names,PL_name=PL_name,PL_nbr=PL_nbr,Do_lib=Do_lib)
+    dict = Read_PL.Read_xml(col_names,rows=rows)
     App = dict["App"]
     playlists = dict["PLs"]
     df = dict["DF"]
