@@ -146,7 +146,7 @@ def Sync_plays(PL_name=None,PL_nbr=None,Do_lib=False,rows=None):
     if Do_lib:
        PID = [x for x in df["PID2"]]
     else:    
-        PID = [x for x in df["ID"]]
+        ID = [x for x in df["ID"]]
     WMP_Pos = [x for x in df["WMP_Pos"]]
     iTunes_plays = [int(x) for x in df["max_Plays_iTunes"]]
     WMP_plays = [x for x in df["max_Plays_WMP"]]
@@ -181,7 +181,7 @@ def Sync_plays(PL_name=None,PL_nbr=None,Do_lib=False,rows=None):
         if Do_lib:
            iTu_track = iTu_App.LibraryPlaylist.Tracks.ItemByPersistentID(*PID[i])
         else:    
-            iTu_track = iTu_App.GetITObjectByID(*PID[i])
+            iTu_track = iTu_App.GetITObjectByID(*ID[i]) 
         track_dict = Read_PL.iTunes_sel_tags_dict(iTu_track, cols)
         track_meta = track_dict["Art"] +" - "+ track_dict["Title"]
         

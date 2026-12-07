@@ -95,4 +95,4 @@ def Fix_genre(rows=None):
     print("Added",changed,"files with changed genres to the playlist\n")          
 
 # CALLS FUNC
-Fix_genre(rows=None)
+Fix_genre(rows=100)

@@ -13,14 +13,14 @@ from os import remove
 # BELOW IS TO DETECT COVER SIZE
 from mutagen.id3 import ID3
 from unidecode import unidecode
-#from os import rename, remove
-import Files
-import Tags
-
 import imagehash
 
 import cv2
 #import numpy as np
+
+# MY MODULES
+import Files
+import Tags
 
 # VARIABLE USED IN THE iTunes FUNCTIONS
 ExtArray = [".unk",".jpg",".png",".bmp"]

@@ -3,18 +3,22 @@
 # COMPARES IF FILENAMES MATCH THE TAGS (SYNCS FILENAMES WITH TAGS)
 from os.path import exists
 from os import rename
+
+# import sys
+# sys.path.insert(0, "D:\\Python\\Modules")
+
 import Call_Proper
 import Read_PL
 import Tags
 import Files
 
-Log_file = "D:\\Python\\Sync_Tag_vs_file_log.txt"
+Log_file = "D:\\Python\\Sync_Tag_vs_file_log2.txt"
 
 # 1o ADICIONA TRACKS NA PLAYLIST
 def file_vs_tags(rows=None):
 
    # CALLS FUNCTION
-    col_names =  ["Arq", "ID"]
+    col_names =  ["Arq", "PID"]
     dict = Read_PL.Read_xml(col_names,rows=rows)
     App = dict["App"]
     playlists = dict["PLs"]
@@ -22,7 +26,7 @@ def file_vs_tags(rows=None):
 
     # TEST LIST CREATION (list comprehension) 
     Arq = [x for x in df["Arq"]]
-    ID = [x for x in df["ID"]]
+    PID = [x for x in df["PID2"]]
     nbr_files = len(Arq)
   
     confirm = False
@@ -38,9 +42,9 @@ def file_vs_tags(rows=None):
     method_desc[4] = "Similarity ratio"
 
     # CRIA PLAYLISTS 
-    Diff_PL = Read_PL.Create_PL(Diff_PL_nm, recreate="n")
-    File_PL = Read_PL.Create_PL(File_PL_nm, recreate="n")
-    Tag_PL = Read_PL.Create_PL(Tag_PL_nm, recreate="n")
+    Diff_PL = Read_PL.Create_PL(Diff_PL_nm, recreate="N")
+    File_PL = Read_PL.Create_PL(File_PL_nm, recreate="N")
+    Tag_PL = Read_PL.Create_PL(Tag_PL_nm, recreate="N")
 
     # INICIALIZA
     fixed = {}
@@ -57,8 +61,9 @@ def file_vs_tags(rows=None):
     # BEGIN
     for i in range(nbr_files):
         if exists(Arq[i]) and Files.Is_DMP3(Arq[i]):
-           m = ID[i]
-           track = App.GetITObjectByID(*m)
+           m = PID[i]
+           track = App.LibraryPlaylist.Tracks.ItemByPersistentID(*m)
+           # track = App.GetITObjectByID(*m)
            tag_song = track.Artist + " - " + track.Name
            print("\nChecking file",i+1,"of",nbr_files,"->",Arq[i])
            print("Tags->", tag_song)
@@ -66,9 +71,12 @@ def file_vs_tags(rows=None):
            dict = Tags.file_tag_comp(track)
            match = dict["match"]
            method = dict["method"]
+           best = dict["best"]
 
            # ONLY CASES 2 AND 3 LEAD TO CHANGING THE TAGS (1 CHNAGES THE FILE NAME INSTEAD)
-           if match and "Tag_file_match" not in track.Grouping and dict["best"] != "file":
+           # and "Tag_file_match" not in track.Grouping
+           already_matches = "Tag_file_match" in track.Grouping
+           if match and best != "file":
               print("Winning method:",method,"(",method_desc[method],") Best:",dict["best"])
               Files.Print_to_file(Log_file,"\n\nChecking file {} of {} -> {}", i+1, nbr_files, Arq[i])
               Files.Print_to_file(Log_file,"\nTags -> {}", tag_song)
@@ -148,21 +156,22 @@ def file_vs_tags(rows=None):
 
     Files.Print_to_file(Log_file,"\n\nFinal STATS:")
     for key in fixed:
-        print("Final STATS:",key,"->",fixed[key])
+        print("Final STATS:",key,"->",fixed[key],"\n")
         Files.Print_to_file(Log_file,"\nKey: {} -> {}", key, fixed[key])
-    print()    
+
     Files.Print_to_file(Log_file,"\n\nTag updates:")
     for key in tag_chg:
         if tag_chg[key] != 0:
-           print("Tag updates:",key,"(",method_desc[key],")->",tag_chg[key])  
+           print("Tag updates:",key,"(",method_desc[key],")->",tag_chg[key],"\n")  
            Files.Print_to_file(Log_file,"\nKey: {} ({}) -> {}", key, method_desc[key], tag_chg[key])
-    print()
+
     Files.Print_to_file(Log_file,"\n\nLocation updates:")
     for key in loc_chg:  
         if loc_chg[key] != 0:
-           print("Location updates:",key,"(",method_desc[key],")->",loc_chg[key])  
+           print("Location updates:",key,"(",method_desc[key],")->",loc_chg[key],"\n")  
            Files.Print_to_file(Log_file,"\nKey: {} ({}) -> {}", key, method_desc[key], loc_chg[key])
-    print()
 
 # CALLS FUNC
-file_vs_tags(PL_name="AAA")
+if __name__ == "__main__":
+   breakpoint()
+   file_vs_tags(rows=1000)
