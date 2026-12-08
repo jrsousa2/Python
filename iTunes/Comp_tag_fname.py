@@ -1,6 +1,6 @@
-# TRIES TO RESOLVE THE CONFLICT BETWEEN TAG AND FILE NAMES
-# TO USE THIS CODE, CREATE 3 PLAYLISTS FIRST, AS CREATING THEM FROM SCRATCH FAILS (IS THIS STILL NEEDED?)
-# COMPARES IF FILENAMES MATCH THE TAGS (SYNCS FILENAMES WITH TAGS)
+# TRIES TO RESOLVE CONFLICTS BETWEEN TAG AND FILE NAMES
+# COMPARES IF THE FILE NAME MATCHES THE TAGS 
+# SYNCS FILENAMES WITH TAGS
 from os.path import exists
 from os import rename
 
@@ -73,10 +73,12 @@ def file_vs_tags(rows=None):
            method = dict["method"]
            best = dict["best"]
 
-           # ONLY CASES 2 AND 3 LEAD TO CHANGING THE TAGS (1 CHNAGES THE FILE NAME INSTEAD)
+           # ONLY CASES 2 AND 3 LEAD TO CHANGING THE TAGS (1 CHANGES THE FILE NAME INSTEAD)
            # and "Tag_file_match" not in track.Grouping
-           already_matches = "Tag_file_match" in track.Grouping
-           if match and best != "file":
+           tagged_with_match = "Tag_file_match" in track.Grouping
+           expr1 = match and not tagged_with_match and best != "file"
+           expr2 = not match and tagged_with_match and best != "file"
+           if expr1 or expr2:
               print("Winning method:",method,"(",method_desc[method],") Best:",dict["best"])
               Files.Print_to_file(Log_file,"\n\nChecking file {} of {} -> {}", i+1, nbr_files, Arq[i])
               Files.Print_to_file(Log_file,"\nTags -> {}", tag_song)
@@ -173,5 +175,4 @@ def file_vs_tags(rows=None):
 
 # CALLS FUNC
 if __name__ == "__main__":
-   breakpoint()
    file_vs_tags(rows=1000)

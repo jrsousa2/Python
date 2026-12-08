@@ -17,3 +17,5 @@ RUN AS ADMIN:
 select volume 5
 remove letter=H
 exit
+
+500000
