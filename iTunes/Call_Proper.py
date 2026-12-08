@@ -1,5 +1,5 @@
 # FIXES THE CASE OF THE TAGS OF ALL MP3 FILES IN THE LIBRARY 
-# ACCORDING TO A GIVEN LOGIC FOUND IN MODULE PROPER
+# ACCORDING TO A CERTAIN LOGIC FOUND IN MODULE PROPER
 # IT'S NOW RELYING ON THE XML, INSTEAD OF READING THE LIBRARY, WHICH IS MUCH MORE TIME CONSUMING
 # THE XML IS ALWAYS IN SYNC WITH THE LIBRARY (IF REFRESHED)
 
@@ -8,7 +8,6 @@ sys.path.insert(0, "D:\\Python\\Modules")
 
 from os.path import exists
 import Read_PL
-#import Files
 import Proper
 
 # INITIALIZE DICTS
@@ -27,13 +26,8 @@ def nan_to_blank(value):
        res = value   
     return res
 
-# 1o ADICIONA TRACKS NA PLAYLIST
+# 1ST ADDS TRAXCK TO PLAYLIST
 def Call_proper(rows=None):
-    # START
-    # dict = Read_PL.Init_iTunes()
-    # App = dict['App']
-    # PLs = dict['PLs']
-
     # READS XML
     col_names = ["Arq","Art","Title","AA","Album","PID"]
     dict = Read_PL.Read_xml(col_names,rows=rows)

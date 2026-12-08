@@ -3,6 +3,10 @@ from os.path import exists
 from os import rename
 from re import sub
 import time
+
+import sys
+sys.path.insert(0, "D:\\Python\\Modules")
+
 import Tags
 import Busca
 import Read_PL

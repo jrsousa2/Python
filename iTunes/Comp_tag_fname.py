@@ -4,15 +4,15 @@
 from os.path import exists
 from os import rename
 
-# import sys
-# sys.path.insert(0, "D:\\Python\\Modules")
+import sys
+sys.path.insert(0, "D:\\Python\\Modules")
 
-import Call_Proper
+import Proper
 import Read_PL
 import Tags
 import Files
 
-Log_file = "D:\\Python\\Sync_Tag_vs_file_log2.txt"
+Log_file = "D:\\Python\\Sync_Tag_vs_file_log.txt"
 
 # 1o ADICIONA TRACKS NA PLAYLIST
 def file_vs_tags(rows=None):
@@ -102,7 +102,7 @@ def file_vs_tags(rows=None):
                   subdir = dict2["Subdir"]
                   tag_no_sp_chars_ext = dict2["Filename"]
                   tags_no_sp_chars = Files.file_wo_ext(tag_no_sp_chars_ext)
-                  tags_no_sp_chars = Call_Proper.Call_Proper(tags_no_sp_chars,Tag="file")
+                  tags_no_sp_chars = Proper.Call_Proper(tags_no_sp_chars,Tag="file")
 
                   # But the files can still be different, if they are, rename and update location
                   # CARACTERES ESPECIAIS NAO CONTAM, SAO "", FAZER COM QUE NAO DE DIFERENCA AQUI
@@ -112,7 +112,7 @@ def file_vs_tags(rows=None):
                   # CREATES VARS TO USE
                   # subdir = Files.Folder(Arq[i])
                   file_no_nbr_no_ext = Files.File_no_nbr_no_ext(track_path)
-                  file_no_nbr_no_ext = Call_Proper.Call_Proper(file_no_nbr_no_ext,Tag="file")
+                  file_no_nbr_no_ext = Proper.Proper(file_no_nbr_no_ext,Tag="file")
                   
                   # Maybe only the case of the file name is changing
                   Tags_eq_file_case_insen = tags_no_sp_chars.lower().replace(" ", "") == file_no_nbr_no_ext.lower().replace(" ", "")
