@@ -4,6 +4,7 @@
 import re
 from os.path import exists
 from unidecode import unidecode
+from unicodedata import normalize, category
 from Search import similar_ratio
 
 import sys
@@ -13,209 +14,14 @@ sys.path.insert(0, "D:\\Python\\Modules")
 from Proper import Proper
 import Read_PL
 import Files
-
+import Assigns as asg
 
 # USED TO SET THE ORDER IN WHICH THE DIFFERENT GENRES SHOW UP IN THE GENRE TAG
 Genre_order_list = ["Brasil","iPhone","Favorite","Easy","Novela","Flash House","House","Rock","Hip-Hop","Rap","Disco","Club","Soundtrack","R&B","Pop","Dance","Alternative"]
 
-# Word replacements
-Kw = {}
-
 # create a dictionary to store attribute names
 local_tags_dict = {"genre": "Genre", "group": "Grouping"}
 
-# DON'T CHANGE THE FIRST 10 POSITIONS BELOW */
-# String replacement
-Kw["ck"]="k"
-Kw["ie"]="i"
-Kw["ei"]="i"
-Kw["ks"]="x"
-Kw["sch"]="x"
-Kw["ch"]="x"
-Kw["sh"]="x"
-Kw["in' "]="in "
-Kw["in` "]="in "
-Kw["ing "]="in "
-
-# Brackets tem que vir primeiro
-Kw["("]=" "
-Kw[")"]=" "
-Kw["["]=" "
-Kw["]"]=" "
-
-delim = " ^ "
-# artist logic
-Kw["+"] = delim
-Kw[","] = delim
-Kw["&"] = delim
-Kw["e"] = delim
-Kw["y"] = delim
-Kw["\\"] = delim
-Kw["/"] = delim
-Kw["-"] = delim
-Kw["feat."] = delim
-Kw["ft."] = delim
-Kw["ft"] = delim
-Kw["featuring"] = delim
-Kw["feat"] = delim
-Kw["vs."] = delim
-Kw["vs"] = delim
-Kw["and"] = delim
-Kw["with"] = delim
-Kw["presents"] = delim
-Kw["present"] = delim
-Kw["pres."] = delim
-Kw["com"] = delim
-Kw["part."] = delim
-Kw["com participação especial de"] = delim
-Kw["participação especial de"] = delim
-Kw["participação especial"] = delim
-Kw["participação de"] = delim
-Kw["participação"] = delim
-
-# word replacement: 
-# THEY ARE REPLACED ONLY IF THEY ARE PRECEDED/SUCCEEDED BY SPACES 
-Kw["the"]=""
-Kw["o"]=""
-Kw["a"]=""
-Kw["'"]=""
-Kw["os"]=""
-Kw["as"]=""
-Kw["dj"]=""
-Kw["version"]="" 
-Kw["remastered"]=""
-Kw["single"]=""
-Kw["inch"] = ""
-Kw["''"] = ""
-Kw["rmx"] = "renix"
-Kw["junior "]="jr"
-Kw["you"]="u"
-Kw["volume"]="vol"
-Kw["to"]="2"
-Kw["one"]="1"
-Kw["two"]="2"
-Kw["three"]="3"
-Kw["four"]="4"
-Kw["five"]="5"
-Kw["six"]="6"
-Kw["seven"]="7"
-Kw["eight"]="8"
-Kw["nine"]="9"
-Kw["ten"]="10"
-Kw["twenty"]="20"
-Kw["thirty"]="30"
-Kw["forty"]="40"
-Kw["fifty"]="50"
-Kw["sixty"]="60"
-Kw["seventy"]="70"
-Kw["eighty"]="80"
-Kw["ninety"]="90"
-
-# GREATEST HITS
-Great = []
-Great.append('best of')
-Great.append('perfil')
-Great.append('grandes')
-Great.append('melhor')
-Great.append('lo mejor')
-Great.append(' mejor ')
-Great.append('sempre')
-Great.append('anniversary')
-Great.append('anniversaire')
-Great.append('recordings')
-Great.append('retrospective')
-Great.append('rhino hi-five')
-Great.append('rhino hi five')
-Great.append('maiores')
-Great.append('sucesso')
-Great.append('singles')
-Great.append('gold')
-Great.append('hits')
-Great.append('classics')
-Great.append('concert')
-Great.append('collect')
-Great.append('coletânea')
-Great.append('coleção')
-Great.append('collection')
-Great.append('millenium')
-Great.append('maxxim')
-Great.append('ultimate')
-Great.append('anthology')
-Great.append('antologia')
-Great.append('complete')
-Great.append('compilation')
-Great.append('seleção')
-Great.append('selecao')
-Great.append('edição')
-Great.append('edition')
-Great.append('exitos')
-Great.append('éxitos')
-Great.append('70')
-Great.append('80')
-Great.append('90')
-Great.append('especial')
-Great.append(' tour ')
-Great.append(' years ')
-Great.append(' anos ')
-Great.append('platinum')
-Great.append('série')
-Great.append('series')
-Great.append('mtv')
-Great.append('essential')
-Great.append('essencial')
-Great.append('20 mais')
-Great.append('historia')
-Great.append('design of a decade')
-
-
-# Nice cover
-Nice_lst = []
-Nice_lst.append('7 melhores')
-Nice_lst.append('jovem pan')
-Nice_lst.append('melhores jp')
-Nice_lst.append('soundtrack')
-Nice_lst.append(' ost ')
-Nice_lst.append('motion picture')
-
-# GENRE STANDARDIZATION REPLACEMENTS
-replacements = {
-        "brazilian": "Brasil",
-        "rock & roll": "Rock",
-        "alt. rock": "Alternative\\Rock",
-        "hip hop": "Hip-Hop",
-        "rnb": "R&B",
-        "rhythm & blues": "R&B",
-        "contemporary": "",
-        "bossanova": "Bossa Nova",
-        "reggae-pop": "Reggae\\Pop",
-        "mpb": "MPB",
-        "pop": "Pop",
-        "rock": "Rock",
-        "dance": "Dance",
-        "dance-pop": "Dance\\Pop",
-        "club-house": "Club House",
-        "favorite": "Favorite",
-        "house": "House",
-        "r&b": "R&B",
-        "eurodance": "Eurodance",
-        "euro-disco": "Eurodisco",
-        "trance": "Trance",
-        "iphone": "iPhone",
-        "live": "Live",
-        "onehitwonders": "OneHitWonders",
-        "synth-pop": "Synth-Pop",
-        "tech house": "Tech House",
-        "dancehall": "Dancehall",
-        "slow": "Slow",
-        "instrumental": "Instrumental",
-        "synthpop": "SynthPop",
-        "post punk": "Post Punk",
-        "hard house": "Hard House",
-        "deutsch": "Deutsch",
-        "future house": "Future House",
-        "j-pop": "J-Pop",
-        "dance oldskool": "Dance Oldskool"
-    }
 
 # CONVERTE CARACTERES ESPECIAIS PARA ANSI
 # TB SUBSTITUI CARACTERES COMO $ PARA s ETC.
@@ -231,15 +37,27 @@ def Replace_letters(Str):
 No_spc_kws = ["ie", "ei", "ks", "sch", "ch", "sh", "in' ", "ing", "(" , ")" , "[" , "]" , ",", "'"]
 
 # REPLACES KEYS in SUBSTITUTION LIST
-Kw_old = dict(Kw)
+Kw_old = dict(asg.Kw)
 for key in Kw_old:
     old_key = key
     new_key = Replace_letters(old_key)
-    Kw[new_key] = Kw.pop(old_key)
+    asg.Kw[new_key] = asg.Kw.pop(old_key)
 
 def Remove_dupe_spaces(str):
     New_str = re.sub(' +',' ', str)
     return New_str
+
+# REMOVE LETTERS WITH ACCENT IN TEXT
+def remove_accents(text):
+    return ''.join(
+        c for c in normalize('NFD', text)
+        if category(c) != 'Mn')
+
+# COUNT LETTERS WITH ACCENT IN TEXT
+def count_accented(text):
+    return sum(
+        category(c) == 'Mn'
+        for c in normalize('NFD', text)    )
 
 # Example code to remove characters from a string
 # Remove characters except blank spaces, letters (a to z), and numbers (0 to 9)
@@ -262,11 +80,11 @@ def Simple_stdz(Str):
         New_str = " " + New_str.strip() + " " #REMOVES LEADING AND TRAILING SPACES
 
         # KEYWORD REPLACEMENT
-        for key in Kw:
+        for key in asg.Kw:
             if key not in No_spc_kws:
-               New_str = New_str.replace(" "+key+" "," "+Kw[key]+" ") 
+               New_str = New_str.replace(" "+key+" "," "+asg.Kw[key]+" ") 
             else:
-                New_str = New_str.replace(key,Kw[key]) 
+                New_str = New_str.replace(key,asg.Kw[key]) 
 
         # REMOVING DUPE SPACES AGAIN */
         New_str = Remove_spec_chars(New_str)
@@ -289,11 +107,11 @@ def Stdz(Str):
         New_str = " " + New_str.strip() + " " #REMOVES LEADING AND TRAILING SPACES
 
         # KEYWORD REPLACEMENT
-        for key in Kw:
+        for key in asg.Kw:
             if key not in No_spc_kws:
-               New_str = New_str.replace(" "+key+" "," "+Kw[key]+" ") 
+               New_str = New_str.replace(" "+key+" "," "+asg.Kw[key]+" ") 
             else:
-                New_str = New_str.replace(key,Kw[key]) 
+                New_str = New_str.replace(key,asg.Kw[key]) 
 
         # REPLACES CHARS EXCEPT A FEW
         New_str = "".join([c for c in New_str if ("a"<=c<="z" or "0"<=c<="9" or c in [" ","^"])])
@@ -347,7 +165,7 @@ def stdz_genre(Genre, Is_Brasil_vl, Is_Fave_vl):
     if Genre and Genre[0].islower():
        Genre = Genre[0].upper() + Genre[1:]
 
-    for old, new in replacements.items():
+    for old, new in asg.replacements.items():
         if Genre.casefold() == old.casefold():
             Genre = new
             break
@@ -533,19 +351,19 @@ def Alb_by_art(Art,Title,AA):
 # COLETANEAS (TYPE OF KEYWORD THAT ARE UNDESIRABLE)
 def Greatest_Hits(Album):
     Is_greatest = False
-    for i in range(0,len(Great)):
-        if Album.lower().find(Great[i])>=0:
+    for i in range(0,len(asg.Great)):
+        if Album.lower().find(asg.Great[i])>=0:
            Is_greatest = True
     return Is_greatest        
            
 
-# COLETANEAS (TYPE OF KEYWORD THAT ARE UNDESIRABLE)
+# COLLECTIONS (TYPE OF KEYWORDS THAT ARE UNDESIRABLE)
 def Nice_cover(Album,Group,Covers):
     Cur_group = "\\" + Group.lower().strip() + "\\"
     Is_Nice = Cur_group.find("\\ok\\")>=0
     if Covers>0:
-       for i in range(len(Nice_lst)):
-             if Album.lower().find(Nice_lst[i].lower())>=0:
+       for i in range(len(asg.Nice_lst)):
+             if Album.lower().find(asg.Nice_lst[i].lower())>=0:
                 Is_Nice = True
     return Is_Nice
 
@@ -606,7 +424,7 @@ def file_tag_comp(track):
        file_Art_set = set(file_Art.split(" "))
        file_set = set(file_song.split(" "))
        
-       # 1ST APPROACH (THE FILENAME AND TAGS ARE ALREADY IN SYNC, INCLUDING ORDER)
+       # 1ST: THE FILENAME AND TAGS ARE ALREADY IN SYNC, INCLUDING ORDER AND ACCENT
        tag_Title2 = track.Name
        tag_Title2 = tag_Title2.replace(" / ",", ")
        tag_Title2 = tag_Title2.replace(" \\ ",", ")
@@ -616,32 +434,43 @@ def file_tag_comp(track):
        if dict["match"]:
           dict["method"] = 1
           dict["best"] = "both"
+
+       # 2ND: ART AND TITLE MATCH EXCEPT FOR ACCENTS
+       tag_song2_no_acct= remove_accents(tag_song2.lower())
+       file_no_nbr_no_ext_no_acct = remove_accents(file_no_nbr_no_ext.lower())
+       if not dict["match"] and tag_song2_no_acct==file_no_nbr_no_ext_no_acct:
+          dict["match"] = True
+          dict["method"] = 2
+          if count_accented(tag_song2)>=count_accented(file_no_nbr_no_ext):
+             dict["best"] = "tags"
+          else:
+             dict["best"] = "file"
         
-       # 2ND APPROACH (eq_title_diff_art) THIS INCLUDES A PERFECT MATCH (BUT WO/ THE ORDER)
+       # 3RD: (eq_title_diff_art) THIS INCLUDES A PERFECT MATCH (BUT WO/ THE ORDER OR LETTER ACCENTS)
        if not dict["match"] and tag_Title==file_Title and (tag_Art_set.issubset(file_Art_set) or file_Art_set.issubset(tag_Art_set)):
           dict["match"] = True 
-          dict["method"] = 2
+          dict["method"] = 3
           if len(tag_Art_set)>=len(file_Art_set):
              dict["best"] = "tags"
           else:
              dict["best"] = "file"
        
-       # 3RD APPROACH (SUPERSET)
+       # 4TH: SUPERSET
        if not dict["match"] and (tag_set.issubset(file_set) or file_set.issubset(tag_set)):
           dict["match"] = True 
-          dict["method"] = 3
+          dict["method"] = 4
           if len(tag_set)>=len(file_set):
              dict["best"] = "tags"
           else:
              dict["best"] = "file"      
        
-       # 4RD APPROACH (SIMILARITY RATIO)
+       # 5TH: SIMILARITY RATIO
        if not dict['match']:
           comp = similar_ratio(tag_song, file_song, thres = 0.97)
           print("\tSimilarity ratio is",comp["ratio"])
           if comp["match"]:
              dict['match'] = True
-             dict["method"] = 4
+             dict["method"] = 5
              if len(tag_set)>=len(file_set):
                 dict["best"] = "tags"
              else:

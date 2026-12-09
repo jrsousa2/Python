@@ -63,9 +63,6 @@ Kw['Xororo'] = 'Xororó'
 Kw["12''"]="12 Inch"
 Kw["7''"]="7 Inch"
 
-#for key in Kw:
-    #print("Key",key,"=",Kw[key])
-
 # USADO NA LOGICA
 spec_char="("
 num_spec_chars=1
@@ -78,7 +75,8 @@ def Proper(Str,Tag="art"):
        Aux_str=re.sub(' +', ' ',Str)
        Aux_str=" " + Aux_str.strip() + " " #REMOVES LEADING AND TRAILING SPACES
        Aux_str=Aux_str.replace("("," ( ")
-       Aux_str=Aux_str.replace(")"," ) ")
+       if ")," not in Aux_str:
+           Aux_str=Aux_str.replace(")"," ) ")
        # KEYWORD REPLACEMENT
        for key in Kw:
            Aux_str = Aux_str.replace(" "+key+" "," "+Kw[key]+" ") 
@@ -107,7 +105,7 @@ def Proper(Str,Tag="art"):
        # CONCATENA TODAS AS LETRAS DA LISTA SEM ESPACO
        New_str = sep.join(words) 
 
-        # FIX THE SPEC CHARS NOW: "(","[" */
+       # FIX THE SPEC CHARS NOW: "(","[" */
        New_str=New_str.replace(" ( "," (")
        New_str=New_str.replace(" )",")")
        New_str=re.sub(' +', ' ',New_str) # REMOVE DUPE SPACES
