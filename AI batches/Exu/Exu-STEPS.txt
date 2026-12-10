@@ -1,0 +1,111 @@
+TITLE: Wanessa Camargo performing Exu Caveirinha
+
+/* OBTAIN INFO ABOUT THE AUDIO QUALITY */
+
+ffmpeg -i "D:\Videos\Exu\Wanessa.mkv"
+
+THE ORIGINAL AUDIO IS OPUS, SO EXTRACT OPUS:
+
+ffmpeg -i "D:\Videos\Exu\Wanessa.mkv" -vn -c:a copy "D:\Videos\Exu\Wanessa.opus"
+
+/* FINAL FORMAT USED */
+ffmpeg -i "D:\Videos\Olivia\Magic.mp4" -vn -c:a copy "D:\Videos\Olivia\Magic.aac"
+
+#############################################################################
+
+CHECK RESOLUTION
+
+ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "D:\Videos\Exu\\Wanessa.mkv"
+
+CHECK FPS
+
+ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,avg_frame_rate -of default=noprint_wrappers=1 "D:\Videos\Exu\Wanessa.mkv"
+
+#############################################################################
+CREATE INPUT FOLDER IN DESTINATION FOLDER (OUTPUT FOLDER IS CREATED AUTOMATICALLY)
+
+D:\Videos\Exu
+
+#############################################################################
+
+CROP 10% ON EACH SIDE AND EXTRACT FRAMES TO CHECK
+
+ffmpeg -i "D:\Videos\Exu\Wanessa.mkv" -vf "fps=10/60,crop=iw*0.8:ih:iw*0.1:0" -frames:v 10 "D:\Videos\Exu\Input\frame_%04d.png"
+
+#############################################################################
+
+CROP 12% OF EACH SIDE (RANDOM SAMPLES)
+
+ffmpeg -i "D:\Videos\Exu\Wanessa.mkv" -vf "fps=10/60,crop=iw*0.76:ih:iw*0.12:0" -frames:v 10 "D:\Videos\Exu\Input\frame_%04d.png"
+
+THE FRAME RESOLUTION IS ~ 650 X 480 (648 x 480)
+
+#############################################################################
+
+CROP MORE TO GENERATE A 9:16 RESOLUTION (RANDOM SAMPLES)
+
+ffmpeg -i "D:\Videos\Exu\Wanessa.mkv" -vf "fps=10/60,crop=iw*0.76:ih:iw*0.12:0,crop=ih*9/16:ih:(iw-ih*9/16)/2:0" -frames:v 10 "D:\Videos\Exu\Input\frame_%04d.png"
+
+RESOLUTION IS NOW 270 X 480
+
+#############################################################################
+
+FOR 1080 x 1920, I NEED 4 TIMES SCALING
+
+EXTRACT ALL FRAMES
+
+ffmpeg -i "D:\Videos\Exu\Wanessa.mkv" -vf "crop=iw*0.76:ih:iw*0.12:0,crop=ih*9/16:ih:(iw-ih*9/16)/2:0" -y "D:\Videos\Exu\Input\frame_%04d.png"
+
+#############################################################################
+
+#############################################################################
+
+RUN THE AI ENHANCEMENT - IT TAKES VERY LONG WITH MY NVIDIA GPU
+
+IRIS IS BY FAR THE BEST MODEL
+
+#############################################################################
+
+REASSEMBLING FRAMES INTO VIDEO:
+
+LOSSLESS FORMAT WITH CUDA (MAYBE NECESSARY TO REMOVE FFMPEG FROM GRAPH SETTINGS)
+
+ffmpeg -framerate 29.97 -hwaccel cuda -i D:\Videos\Exu\Output_Iris\frame_%04d.png -c:v libx264 -crf 0 -preset veryslow -r 29.97 -pix_fmt yuv420p D:\Videos\Exu\Wanessa.mp4
+
+#############################################################################
+
+ADD SOUNDTRACKS (MUSIC) TO THE VIDEO
+
+/* AUDIO .OPUS IS COMMON WITH WEBM/MKV, FOR MP4 IT'S BEST TO KEEP AAC */
+ffmpeg -i "D:\Videos\Exu\Wanessa.mp4" -i "D:\Videos\Exu\Wanessa.opus" -c:v copy -c:a aac -map 0:v:0 -map 1:a:0 -y "D:\Videos\Exu\Wanessa_Final.mp4"
+
+#############################################################################
+
+cd D:\Videos\Exu
+
+ffmpeg -i "D:\Videos\Exu\Exu_from_the_moon_enhanced2.mp4" -i "D:\Videos\Exu\audio1(US).mp3" -i "E:\MP3\Youtube\Johann Strauss II - The Blue Danube Waltz.mp3" -filter_complex "[1:a]volume=1.0[narration];[2:a]volume=0.15[music];[narration][music]amix=inputs=2:duration=longest:dropout_transition=0[audio]" -map 0:v -map "[audio]" -c:v copy -c:a aac -b:a 192k -shortest "D:\Videos\Exu\Exu_from_the_moon_final.mp4"
+
+
+#############################################################################
+
+
+# OVERLAY "LIKE ICON" TO THE 120 FIRST FRAMES
+ffmpeg -start_number 721 -i D:\Videos\Arosio\Original\frame_%04d.png -i D:\videos\Arosio\Final-Transp.png -frames:v 240 -filter_complex overlay=1012 -start_number 721 -y D:\Videos\Arosio\Output\frame_%04d.png
+
+-filter_complex overlay=W-w-10:2
+
+WILL START AT 15 SECS AT 30FPS: HENCE 1ST FRAME=450
+
+# OVERLAY "LIKE ICON" TO THE 240 FIRST FRAMES (8 SECS)
+
+# FINAL CMD
+ffmpeg -start_number 450 -i D:\Videos\Balao2\Output_Iris_Bef_Overlay\frame_%04d.png -i "D:\Python\AI batches\Icons\Final-Transp.png" -frames:v 240 -filter_complex overlay=W-w-10:2 -start_number 450 -y D:\Videos\Balao2\Output_Iris_Aft_Overlay\frame_%04d.png
+
+#############################################################################
+
+/* MERGE FRAMES */
+ffmpeg -framerate 29.97 -i D:\Videos\Balao2\Output_Iris\frame_%04d.png -c:v libx264 -r 29.97 -pix_fmt yuv420p -y D:\videos\Balao2\Balao_nosound.mp4
+
+/* JOINS AUDIO */
+/* START AT 23 SEC TO MIRROR SOUNDTRACK IN ORIGINAL VIDEO */
+ffmpeg -i "D:\Videos\Balao2\Balao_nosound.mp4" -ss 23 -i "E:\MP3\Favorites_Brasil\Turma Do Pirlimpimpim - Lindo Balão Azul (1).mp3" -c:v copy -c:a aac -map 0:v:0 -map 1:a:0 -y "D:\Videos\Balao2\Balao_final.mp4"

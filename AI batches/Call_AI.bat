@@ -1,7 +1,7 @@
 @echo off
-REM THIS CODE WAS CREATD BY JOSE SOUSA
+REM THIS CODE WAS CREATED BY JOSE SOUSA
 REM MODEL IS CHOSEN BY AN INPUT PARAMETER AT CALL TIME: 
-REM IT CAN BE: Proteus (Default-no pmt needed) Iris / Nyx / Gaia / Artemis / Theia
+REM IT CAN BE: Proteus (Default-no pmt needed) Iris / Nyx / Artemis / Theia / Gaia (for HQ footage)
 
 REM IT SEEMS THAT FILTER NEEDS AT LEAST 4 IMAGES TO PROCESS OR IT WON'T DO IT.
 REM setlocal enabledelayedexpansion
@@ -21,7 +21,7 @@ if "%1%"=="" (
 )
 
 REM SET THE BASE DIRECTORY HERE AND THE REST IS MOSTLY AUTOMATICALLY SET
-set Base_dir=D:\Videos\Earth
+set Base_dir=D:\Videos\Exu
 
 REM SET INPUT AND OUTPUT DIRECTORIES
 set Input_dir=%Base_Dir%\Input
@@ -36,14 +36,14 @@ REM #########################################################################
 REM SET THE VARIABLES
 
 REM RE-SCALING VIDEO (IF IT'S SET TO NO, DIMENSIONS ARE NOT USED)
-set Re_scale_YN=N
+set Re_scale_YN=Y
 
 REM SCALING PARAMETER (MAY BE RESET AUTOMATICALLY)
 REM scale=0:w=960:h=720 → Estimates AI scaling factor to reach the required dimensions.
 REM scale=1 → forces 1× processing (no AI upscaling).
 REM scale=2 → forces 2× AI upscaling.
 REM scale=4 → forces 4× AI upscaling.
-set Scale_factor=1
+set Scale_factor=4
 
 REM SET THE DIMENSIONS OF THE UPSCALE
 REM EXAMPLE: HD=1280X760 / FULL HD=1920X1080
@@ -138,7 +138,6 @@ set SESSIONNAME=Console
 
 REM #########################################################################
 
-
 REM BLOCK OF NESTED IF'S
 if %Re_scale_YN%==Y (
 
@@ -167,10 +166,19 @@ if %Re_scale_YN%==Y (
         set Aspect_ratio=
     )
 
-    REM IF RE-SCALING CHOSEND, THIS PMT IS 0
-    set Scale_factor=0
-    REM SET RE-SCALING VARIABLE
-    set Re_scale=^,scale=w=%dim_Wid%:h=%dim_Hei%:flags=lanczos:threads=0%Aspect_ratio%
+    REM IF NOT RE-SCALING THEN RE_SCALE VAR IS BLANK
+    if %Scale_factor%==1 (
+        set Re_scale=
+    ) else if %Scale_factor%==2 (
+        set Re_scale=
+    ) else if %Scale_factor%==4 (
+        set Re_scale=
+    ) else (
+        REM IF RE-SCALING CHOSEN, THIS PMT IS 0
+        set Scale_factor=0
+        REM SET RE-SCALING VARIABLE
+        set Re_scale=^,scale=w=%dim_Wid%:h=%dim_Hei%:flags=lanczos:threads=0%Aspect_ratio%
+    )
 
 ) else (
 
@@ -179,6 +187,13 @@ if %Re_scale_YN%==Y (
     echo Not re-scaling video
     set Re_scale=
     set Scale_factor=1
+)
+
+REM FIX FOR NYX
+if "%Sel_model%"=="Nyx" (
+    if "%Scale_factor%"=="4" (
+        set Scale_factor=2
+    )
 )
 
 REM NEEDED SO AI UPSCALES THE FRAME
@@ -192,6 +207,7 @@ if %Re_scale_YN%==Y (
 ) else (
     set Scale_pmt=
 )
+
 
 REM ##################################################################################
 REM ##################################################################################
@@ -215,12 +231,13 @@ REM NYX: DEDICATED DENOISING
 set Nyx="tvai_up=model=nyx-3%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
 REM ARTEMIS: DENOISE AND SHARPEN
-set Artemis="tvai_up=model=ahq-12:scale=0:w=%dim_Wid%:h=%dim_Hei%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
+set Artemis="tvai_up=model=ahq-12%Scale_pmt%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
 REM THEIA: HIGH FIDELITY AND DETAIL ENHANCEMENT
 set Theia="tvai_up=model=thf-4%Scale_pmt%:noise=%noise%:blur=0:compression=0:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
-REM GAIA: Upscale HQ: If your goal is to upscale high-quality footage to HD or 4K resolutions while REM preserving details, Gaia is a suitable choice. 
+REM GAIA: Upscale HQ: If your goal is to upscale high-quality footage to HD or 4K resolutions while 
+REM preserving details, Gaia is a suitable choice. 
 set Gaia="tvai_up=model=ghq-5%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
 REM #########################################################################
@@ -263,6 +280,7 @@ echo.
 
 echo Re_scale_YN=%Re_scale_YN%
 echo Re_scale_Padding=%Re_scale_Pad%
+echo Scale_factor=%Scale_factor%
 echo Aspect_ratio_change=%Aspect_ratio_change%
 echo.
 
@@ -296,9 +314,6 @@ echo.
 
 echo Running instances=%instances%
 echo.
-
-REM CHECK MODEL
-REM pause
 
 REM #########################################################################
 
