@@ -11,6 +11,8 @@ ffmpeg -i "D:\Videos\Exu\Wanessa.mkv" -vn -c:a copy "D:\Videos\Exu\Wanessa.opus"
 /* FINAL FORMAT USED */
 ffmpeg -i "D:\Videos\Olivia\Magic.mp4" -vn -c:a copy "D:\Videos\Olivia\Magic.aac"
 
+
+
 #############################################################################
 
 CHECK RESOLUTION

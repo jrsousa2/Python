@@ -7,29 +7,31 @@ import speech_recognition as sr
 # import soundfile as sf
 
 # Function to transcribe audio and get word timings
-def transcribe_audio(audio_path):
+def transcribe_audio(audio_path, lang):
     recognizer = sr.Recognizer()
     with sr.AudioFile(audio_path) as source:
         audio = recognizer.record(source)
     
     # Use Google's speech recognition (this requires an internet connection)
-    result = recognizer.recognize_google(audio, show_all=True)
+    try:
+        result = recognizer.recognize_google(audio,language=lang,show_all=True)
+        print(f"\nTranscription OK? {result['final']}")
+        # print(result)
+        # print(result['alternative'][0]['transcript'])
+    except sr.UnknownValueError:
+        print("Google could not understand the audio.")
+    except sr.RequestError as e:
+        print(f"Google API error: {e}")
     
-    # Extract words and their timings
-    words = []
-    if 'alternative' in result:
-        for alternative in result['alternative']:
-            if 'timestamps' in alternative:
-                for word_info in alternative['timestamps']:
-                    word, start, end = word_info['word'], word_info['start'], word_info['end']
-                    words.append((word, start, end))
-    
-    return words
+    return result['alternative'][0]['transcript']
 
 # Example usage
 audio_path = "D:\\Videos\Lula\\Debate_crop.wav"
-words = transcribe_audio(audio_path)
+transcript = transcribe_audio(audio_path, "pt-BR")
+
+# Print transcription
+print(transcript)
 
 # Print transcribed words and timings
-for word, start, end in words:
-    print(f"{word}: {start}-{end}")
+# for word, start, end in words:
+#     print(f"{word}: {start}-{end}")

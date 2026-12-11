@@ -5,10 +5,10 @@
     "editor.hover.sticky": false,
     "editor.autoClosingBrackets": "never",
     "editor.acceptSuggestionOnCommitCharacter": false,
-    /* # nao sei se eh necessario mais-ver settings.json as well */
+    // Not sure if i's still needed-see settings.json as well 
     "html.suggest.html5": false,
     "editor.snippetSuggestions": "none", 
-    /* works for a SE user  */
+    // works for a SE user  
     "editor.acceptSuggestionOnEnter": "off",
     "editor.minimap.enabled": false,
     "editor.quickSuggestions": {
@@ -23,7 +23,7 @@
     "editor.autoSurround": "never",
     "editor.autoClosingQuotes": "never",
     "editor.lightbulb.enabled": "off",
-    "python.defaultInterpreterPath": "C:\\Python\\Python3.9-v2\\Scripts\\python.exe",
+    "python.defaultInterpreterPath": "C:\\Python\\Python3.10-v1\\Scripts\\python.exe",
     // "terminal.integrated.scrollback": 0,
     "powershell.integratedConsole.forceClearScrollbackBuffer": true
 }
