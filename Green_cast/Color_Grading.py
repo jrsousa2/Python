@@ -13,7 +13,7 @@ import csv
 # --------------------------------------------------
 
 INPUT = Path(r"D:\Videos\Xuxa\Input-random\frame_0016.png")
-OUTPUT = Path(r"D:\Videos\Xuxa\Color_Tests_New")
+OUTPUT = Path(r"D:\Videos\Xuxa\Color_Tests_New2")
 
 OUTPUT.mkdir(parents=True, exist_ok=True)
 
@@ -145,7 +145,7 @@ records = []
 number = 0
 
 
-def save_test(result, method, parameters):
+def save_test(result, method, parameters, upscale=False):
 
     global number
 
@@ -153,13 +153,15 @@ def save_test(result, method, parameters):
 
     filename = f"Test_{number:03d}.png"
 
-    result = cv2.resize(
-        result,
-        None,
-        fx=2,
-        fy=2,
-        interpolation=cv2.INTER_CUBIC
-    )
+    # UPSCALE
+    if upscale:
+        result = cv2.resize(
+            result,
+            None,
+            fx=2,
+            fy=2,
+            interpolation=cv2.INTER_CUBIC
+        )
 
     output_bgr = cv2.cvtColor(
         result, cv2.COLOR_RGB2BGR

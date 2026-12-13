@@ -1,6 +1,7 @@
 @echo off
 REM THIS CODE WAS CREATED BY JOSE R. SOUSA
-REM FIVE INPUT PARAMETERS NEED TO BE PASSED TO THE CODE AT CALL TIME
+REM SIX INPUT PARAMETERS NEED TO BE PASSED TO THE CODE AT CALL TIME
+REM 6TH PMT (Y) IS ONLY USED TO RENAME FILES IN THE INPUT FOLDER SO THEY ARE LIKE: FRAME_0001-FRAME_N
 REM E.G.: call_AI proteus 1 input-random-2 "" pause 
 REM "" IN THE OUTPUT FOLDER SAYS TO CREATE A NEW OUTPUT FOLDER AT THE FIRST RUN
 REM TO IGNORE A PMT, USE "" FOR IT
@@ -76,6 +77,24 @@ if "%~4"=="" (
 
 REM DON'T FORGET TO SET THE INPUT/OUTPUT IMAGE TYPE
 set Ext=png
+
+# REM RENAMES THE FILES IN THE SEQUENCE 1 TO N IF 6TH PMT=Y
+if "%~6"=="Y" (
+    set "Folder=%Input_dir%"
+    set /a n=0
+
+    for /f "delims=" %%F in ('dir /b /a-d /on "!Folder!\*.%Ext%"') do (
+        set /a n+=1
+        set "num=0000!n!"
+        set "num=!num:~-4!"
+        ren "!Folder!\%%F" "temp_!num!.%Ext%"
+    )
+
+    for /f "delims=" %%F in ('dir /b /a-d /on "!Folder!\temp_*.%Ext%"') do (
+        set "name=%%~nF"
+        ren "!Folder!\%%F" "frame_!name:~5!.%Ext%"
+    )
+)
 
 REM endlocal
 
@@ -293,14 +312,11 @@ REM DISPLAYS INPUT/OUTPUT
 
 echo.
 echo 1st Input Parameter ^(Model^=%Sel_Model%^) was: %1
-
 echo 2nd Input Parameter ^(Scaling^) was: %2
-
 echo 3rd Input Parameter ^(Input Folder^) was: %3
-
 echo 4th Input Parameter ^(Output Folder^) was: %4
-
 echo 5th Input Parameter ^(Pause^) was: %5
+echo 6th Input Parameter ^(Renaming^) was: %6
 
 echo.
 echo INPUT FOLDER is "%Input_dir%"
@@ -391,7 +407,11 @@ echo.
 
     REM RUN THE MAIN COMMAND
     ffmpeg -hide_banner -hwaccel_device 0 -start_number %frames_done_pls_1% -i "%input_dir%\frame_%%04d.%Ext%"  "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number  %frames_done_pls_1% -y "%output_dir%\frame_%%04d.%Ext%"
-
+    
+    REM IN THE FUTURE, GENERALIZE THE APPROACH TO A NON-CONTINUOUS SEQ OF FRAMES
+    REM ffmpeg -hide_banner -hwaccel_device 0 -start_number %frames_done_pls_1% -i "%input_dir%\frame_%%04d.%Ext%"  "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number  %frames_done_pls_1% -y "%output_dir%\frame_%%04d.%Ext%"
+    REM -pattern_type glob -i "D:\Videos\Xuxa\input-random-2\frame_*.png"
+    
     REM GOES BACK TO ORIGINAL DRIVE:
     D:
 
@@ -403,7 +423,7 @@ echo.
     REM HERE THE BATCH SCRIPT IS CALLED AGAIN.
     echo RESTARTING...
     rem call_AI AGAIN WITH THE SAME INPUT PMTS AS BEFORE
-    call "%~dp0%~nx0" %Sel_Model% %Scale_factor% %Input_subdir% %Output_dir%
+    call "%~dp0%~nx0" "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%"
 
 ) else (
     D:
