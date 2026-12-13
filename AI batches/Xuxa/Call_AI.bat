@@ -164,7 +164,7 @@ REM IF APPLICABLE, WILL THE ASPECT RATIO FOR THE UPSCALED MATCH THE THE ORIGINAL
 set Aspect_ratio_change=N
 
 REM INPUT QUALITY (ONLY USED FOR IRIS)
-set Input_quality=low
+set Input_quality=high
 
 REM 0=no denoise, 0.1 to 1 (higher=remove more noise)
 set noise=0
@@ -290,11 +290,11 @@ REM ############################################################################
 REM ##################################################################################
 
 REM DEFINE THE 6 MODELS
-
+REM IMO, THE HIGH QUALITY MODEL IS 3 ACTUALLY, NOT 2
 if /I %Input_quality%==low (
- set Iris_model=iris-3
-) else (
  set Iris_model=iris-2
+) else (
+ set Iris_model=iris-3
 )
 
 REM PROTEUS: GENERAL ENHANCEMENT FOR MOST VIDEOS
@@ -450,10 +450,10 @@ echo.
 
     REM HERE THE BATCH SCRIPT IS CALLED AGAIN.
     echo RESTARTING...
-    echo "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%" "pause" "N"
-    pause 
+    REM echo "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%" "pause" "N"
+
     rem call_AI AGAIN WITH THE SAME INPUT PMTS AS BEFORE
-    call "%~dp0%~nx0" "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%" "pause" "N"
+    call "%~dp0%~nx0" "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%" "N" "N"
 
 ) else (
     D:

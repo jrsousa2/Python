@@ -11,8 +11,8 @@ import csv
 # USER SETTINGS
 # --------------------------------------------------
 
-INPUT = Path(r"D:\Videos\Xuxa\Input-random\frame_0016.png")
-OUTPUT = Path(r"D:\Videos\Xuxa\Color_Tests")
+INPUT = Path(r"D:\Videos\Xuxa\Color_Tests_New2\Test_030.png")
+OUTPUT = Path(r"D:\Videos\Xuxa\Color_Tests2")
 
 OUTPUT.mkdir(parents=True, exist_ok=True)
 
@@ -123,13 +123,15 @@ for number, (t, temp, lift, gamma, gain, offset) in enumerate(
 
     filename = f"Test_{number:03d}.png"
 
-    result = cv2.resize(
-    result,
-    None,
-    fx=2,
-    fy=2,
-    interpolation=cv2.INTER_CUBIC
-    )
+    resize = False
+    if resize:
+        result = cv2.resize(
+        result,
+        None,
+        fx=2,
+        fy=2,
+        interpolation=cv2.INTER_CUBIC
+        )
 
     output_bgr = cv2.cvtColor(
         (result * 255).astype(np.uint8),

@@ -1,19 +1,21 @@
-# Hue vs Hue	5	Green hue only
-# Hue vs Saturation	4	Green saturation only
-# RGB Curves	27	Red, green and blue curves
+# HUE-SATURATION-RGB
+# Hue vs Hue          5
+# Hue vs Saturation   4
+# RGB Curves           27
+# Combined Cartesian Product: 540 images
 
 import cv2
 import numpy as np
 from pathlib import Path
 from itertools import product
-import csv
+import pandas as pd
 
 # --------------------------------------------------
 # USER SETTINGS
 # --------------------------------------------------
 
-INPUT = Path(r"D:\Videos\Xuxa\Input-random\frame_0016.png")
-OUTPUT = Path(r"D:\Videos\Xuxa\Color_Tests_New2")
+INPUT = Path(r"D:\Videos\Xuxa\Input-rand\frame_0016.png")
+OUTPUT = Path(r"D:\Videos\Xuxa\Hue-Sat-RGB-2")
 
 OUTPUT.mkdir(parents=True, exist_ok=True)
 
@@ -27,6 +29,11 @@ GREEN_SAT = [0.0, 0.15, 0.30, 0.45]
 RED_CURVE = [-0.08, 0.0, 0.08]
 GREEN_CURVE = [-0.08, 0.0, 0.08]
 BLUE_CURVE = [-0.08, 0.0, 0.08]
+
+RGB_COMBOS = [
+    (0.08, -0.08, -0.08),
+    (0.08, -0.08, 0.0),
+    (0.08, -0.08, 0.08) ]
 
 # Green selection
 GREEN_CENTER = 60
@@ -173,91 +180,54 @@ def save_test(result, method, parameters, upscale=False):
     )
 
     records.append([
-        filename, method, *parameters
+        number,
+        filename,
+        method,
+        *parameters
     ])
 
 
 # --------------------------------------------------
-# 1. HUE VS HUE: 5 IMAGES
+# COMBINED CORRECTIONS: 540 IMAGES
 # --------------------------------------------------
 
-for shift in HUE_SHIFT:
+for (red, green, blue), shift, reduction in product(RGB_COMBOS, HUE_SHIFT,GREEN_SAT):
 
     result = apply_hue_vs_hue(
         original, shift
     )
 
-    save_test(
-        result, "Hue_vs_Hue", [shift]
-    )
-
-
-# --------------------------------------------------
-# 2. HUE VS SATURATION: 4 IMAGES
-# --------------------------------------------------
-
-for reduction in GREEN_SAT:
-
     result = apply_hue_vs_saturation(
-        original, reduction
+        result, reduction
     )
-
-    save_test(
-        result,
-        "Hue_vs_Saturation",
-        [reduction]
-    )
-
-
-# --------------------------------------------------
-# 3. RGB CURVES: 27 IMAGES
-# --------------------------------------------------
-
-for red, green, blue in product(
-    RED_CURVE,
-    GREEN_CURVE,
-    BLUE_CURVE
-):
 
     result = apply_rgb_curves(
-        original, red, green, blue
+        result, red, green, blue
     )
 
     save_test(
         result,
-        "RGB_Curves",
-        [red, green, blue]
+        "Combined",
+        [shift, reduction, red, green, blue]
     )
 
 
 # --------------------------------------------------
-# SAVE CSV
+# SAVE EXCEL
 # --------------------------------------------------
 
-with open(
-    OUTPUT / "parameters.csv",
-    "w",
-    newline=""
-) as f:
+df = pd.DataFrame(records, columns=[
+    "Nbr",
+    "Image",
+    "Method",
+    "Hue_Shift",
+    "Green_Saturation_Reduction",
+    "Red_Curve",
+    "Green_Curve",
+    "Blue_Curve"
+])
 
-    writer = csv.writer(f)
-
-    writer.writerow([
-        "Image",
-        "Method",
-        "Hue_Shift",
-        "Green_Saturation_Reduction",
-        "Red_Curve",
-        "Green_Curve",
-        "Blue_Curve"
-    ])
-
-    for record in records:
-
-        writer.writerow(
-            record + [None] * (7 - len(record))
-        )
-
+df.to_excel(OUTPUT.parent / "Hue-Sat-RGB.xlsx",  index=False)
 
 print(f"Generated {len(records)} images.")
 print(f"Output folder: {OUTPUT}")
