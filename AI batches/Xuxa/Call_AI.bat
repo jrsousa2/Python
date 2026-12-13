@@ -1,10 +1,24 @@
 @echo off
-REM THIS CODE WAS CREATED BY JOSE SOUSA
-REM MODEL IS CHOSEN BY AN INPUT PARAMETER AT CALL TIME: 
-REM IT CAN BE: Proteus (Default-no pmt needed) Iris / Nyx / Artemis / Theia / Gaia (for HQ footage)
+REM THIS CODE WAS CREATED BY JOSE R. SOUSA
+REM FIVE INPUT PARAMETERS NEED TO BE PASSED TO THE CODE AT CALL TIME
+REM E.G.: call_AI proteus 1 input-random-2 "" pause 
+REM "" IN THE OUTPUT FOLDER SAYS TO CREATE A NEW OUTPUT FOLDER AT THE FIRST RUN
+REM TO IGNORE A PMT, USE "" FOR IT
+
+REM THE 1ST PMT IS THE MODEL 
+REM IT CAN BE: Proteus Iris / Nyx / Artemis / Theia / Gaia (for HQ footage)
+
+REM THE 2ND PARAMETER IS THE SCALING FACTOR (1, 2, 4). FOR 0, CHANGE MANUALLY.
+
+REM THE 3RD PARAMETER IS THE INPUT FOLDER.
+
+REM THE 4TH PARAMETER IS THE OUTPUT FOLDER (USED IN THE LOGIC).
+REM IF CALLING THE SCRIPT FOR FIRST TIME, LEAVE IT BLANK ("")
+
+REM THE 5TH PARAMETER IS TO PAUSE TO CHECK THE VALUE OF THE PMTS.
 
 REM IT SEEMS THAT FILTER NEEDS AT LEAST 4 IMAGES TO PROCESS OR IT WON'T DO IT.
-REM setlocal enabledelayedexpansion
+setlocal enabledelayedexpansion
 
 REM SET ALL INPUT PARAMETERS (CODE SETS A DEFAULT FOR NO PARAMETER PROVIDED)
 REM setlocal
@@ -14,36 +28,67 @@ REM #########################################################################
 REM ENTER HERE THE DEFAULT MODEL
 set Default_mod=Proteus
 
-if "%1%"=="" (
+if "%1"=="" (
     set "Sel_model=%Default_mod%"
 ) else (
     set Sel_model=%1
 )
-
-REM SET THE BASE DIRECTORY HERE AND THE REST IS MOSTLY AUTOMATICALLY SET
-set Base_dir=D:\Videos\Xuxa
-
-REM SET INPUT AND OUTPUT DIRECTORIES
-set Input_dir=%Base_Dir%\Input
-
-REM THE OUTPUT FOLDER IS NAMED AFTER THE CHOSEN MODEL
-set output_dir=%Base_Dir%\Output_%Sel_model%
-
-REM DON'T FORGET TO SET THE INPUT/OUTPUT IMAGE TYPE
-set Ext=png
-
-REM #########################################################################
-REM SET THE VARIABLES
-
-REM RE-SCALING VIDEO (IF IT'S SET TO NO, DIMENSIONS ARE NOT USED)
-set Re_scale_YN=Y
 
 REM SCALING PARAMETER (MAY BE RESET AUTOMATICALLY)
 REM scale=0:w=960:h=720 → Estimates AI scaling factor to reach the required dimensions.
 REM scale=1 → forces 1× processing (no AI upscaling).
 REM scale=2 → forces 2× AI upscaling.
 REM scale=4 → forces 4× AI upscaling.
-set Scale_factor=2
+REM IF SCALE PMT IS NOT PASSED, ASSUMES 1 (NO UPSCALING)
+if "%2"=="" (
+    set Scale_factor=1
+) else (
+    set "Scale_factor=%2"
+)
+
+REM SETS THE INPUT SUB-DIRECTORY
+if "%3"=="" (
+    set "Input_subdir=Input"
+    echo Input folder not provided, using "Input"!
+) else (
+    set "Input_subdir=%3"
+)
+
+REM SET THE BASE DIRECTORY HERE AND THE REST IS MOSTLY AUTOMATICALLY SET
+set Base_dir=D:\Videos\Xuxa
+
+REM SET INPUT AND OUTPUT DIRECTORIES
+set Input_dir=%Base_Dir%\%Input_subdir%
+
+REM THE OUTPUT FOLDER IS NAMED AFTER THE CHOSEN MODEL
+REM AT THE FIRST CALL, "" INDICATES TO CREATE A NEW OUTPUT FOLDER
+if "%~4"=="" (
+    set "output_dir=%Base_Dir%\Output_%Sel_model%"
+
+    if exist "%output_dir%\" echo Folder already exists, creating new one!
+
+    if exist "%output_dir%\" call :NewOutputDir
+    
+) else (
+    echo Not the first call, using the existing output folder!
+    set "output_dir=%4"
+)
+
+REM DON'T FORGET TO SET THE INPUT/OUTPUT IMAGE TYPE
+set Ext=png
+
+REM endlocal
+
+REM #########################################################################
+REM #########################################################################
+REM SET THE VARIABLES
+
+REM RE-SCALING VIDEO (IF IT'S SET TO NO, DIMENSIONS ARE NOT USED)
+if "%Scale_factor%"=="1" (
+        set Re_scale_YN=N
+    ) else (
+        set Re_scale_YN=Y 
+)
 
 REM SET THE DIMENSIONS OF THE UPSCALE
 REM EXAMPLE: HD=1280X760 / FULL HD=1920X1080
@@ -105,24 +150,6 @@ set instances=1
 
 REM #########################################################################
 REM #########################################################################
-
-REM endlocal
-
-echo.
-echo Input Parameter was: %1%
-echo Selected_Model was set to: %Sel_Model%
-
-if not exist "%output_dir%" (
-    echo.
-    echo Directory "%output_dir%" doesn't exist, creating...
-    mkdir "%output_dir%"
-    REM pause
-)
-
-
-REM #########################################################################
-REM #########################################################################
-REM #########################################################################
 REM NO PMTS BELOW
 
 REM MOVES TO C:
@@ -167,11 +194,11 @@ if %Re_scale_YN%==Y (
     )
 
     REM IF NOT RE-SCALING THEN RE_SCALE VAR IS BLANK
-    if %Scale_factor%==1 (
+    if "%Scale_factor%"=="1" (
         set Re_scale=
-    ) else if %Scale_factor%==2 (
+    ) else if "%Scale_factor%"=="2" (
         set Re_scale=
-    ) else if %Scale_factor%==4 (
+    ) else if "%Scale_factor%"=="4" (
         set Re_scale=
     ) else (
         REM IF RE-SCALING CHOSEN, THIS PMT IS 0
@@ -189,7 +216,7 @@ if %Re_scale_YN%==Y (
     set Scale_factor=1
 )
 
-REM FIX FOR NYX
+REM FIX FOR NYX MAX UPSCALING
 if "%Sel_model%"=="Nyx" (
     if "%Scale_factor%"=="4" (
         set Scale_factor=2
@@ -207,7 +234,6 @@ if %Re_scale_YN%==Y (
 ) else (
     set Scale_pmt=
 )
-
 
 REM ##################################################################################
 REM ##################################################################################
@@ -245,18 +271,18 @@ REM SET THE CHOSEN MODEL
 
 
 REM Use if/else to assign the corresponding value to Model
-if "%Sel_model%"=="Proteus" (
+if /I "%Sel_model%"=="Proteus" (
     set Model=%Proteus%
-) else if "%Sel_model%"=="Iris" (
+) else if /I "%Sel_model%"=="Iris" (
     set Model=%Iris%
     set rdt=0.0
-) else if "%Sel_model%"=="Nyx" (
+) else if /I "%Sel_model%"=="Nyx" (
     set Model=%Nyx%
-) else if "%Sel_model%"=="Artemis" (
+) else if /I "%Sel_model%"=="Artemis" (
     set Model=%Artemis%
-) else if "%Sel_model%"=="Gaia" (
+) else if /I "%Sel_model%"=="Gaia" (
     set Model=%Gaia%
-) else if "%Sel_model%"=="Theia" (
+) else if /I "%Sel_model%"=="Theia" (
     set Model=%Theia%
 ) else (
     echo Invalid model selected.
@@ -264,6 +290,17 @@ if "%Sel_model%"=="Proteus" (
 
 REM #########################################################################
 REM DISPLAYS INPUT/OUTPUT
+
+echo.
+echo 1st Input Parameter ^(Model^=%Sel_Model%^) was: %1
+
+echo 2nd Input Parameter ^(Scaling^) was: %2
+
+echo 3rd Input Parameter ^(Input Folder^) was: %3
+
+echo 4th Input Parameter ^(Output Folder^) was: %4
+
+echo 5th Input Parameter ^(Pause^) was: %5
 
 echo.
 echo INPUT FOLDER is "%Input_dir%"
@@ -278,9 +315,9 @@ echo.
 echo INPUT/OUTPUT IMG TYPE: %Ext%
 echo.
 
+echo Scale_factor=%Scale_factor%
 echo Re_scale_YN=%Re_scale_YN%
 echo Re_scale_Padding=%Re_scale_Pad%
-echo Scale_factor=%Scale_factor%
 echo Aspect_ratio_change=%Aspect_ratio_change%
 echo.
 
@@ -300,13 +337,13 @@ echo.
 echo Recover Original detail=%rec_orig_detail%
 echo.
 
-echo Noise (Increasing levels of noise reduction)=%noise%
+echo Noise ^(Increasing levels of noise reduction^)=%noise%
 echo.
 
-echo Details (Extra sharpening)=%details%
+echo Details ^(Extra sharpening^)=%details%
 echo.
 
-echo Estimate (Lower->faster)=%estimate%
+echo Estimate ^(Lower-^>faster^)=%estimate%
 echo.
 
 echo GPU VRAM percentage=%vram%
@@ -340,7 +377,9 @@ echo Next frame: %frames_done_pls_1%
 echo.
 
 REM CHECK IF THE VARIABLES ARE RIGHT
-rem pause
+if /I "%5"=="pause" (
+    pause
+) 
 
 REM CHECK IF THE CODE NEEDS TO RUN
 if %frames_done_pls_1% lss %total_frames% (
@@ -363,8 +402,8 @@ echo.
 
     REM HERE THE BATCH SCRIPT IS CALLED AGAIN.
     echo RESTARTING...
-    rem call_AI_Template %Sel_Model%
-    call "%~dp0%~nx0" %Sel_Model%
+    rem call_AI AGAIN WITH THE SAME INPUT PMTS AS BEFORE
+    call "%~dp0%~nx0" %Sel_Model% %Scale_factor% %Input_subdir% %Output_dir%
 
 ) else (
     D:
@@ -372,3 +411,36 @@ echo.
     echo.
 )
 
+goto :eof
+
+REM LOGIC TO FIND THE FIRST VALID OUTPUT FOLDER
+:NewOutputDir
+set "counter=1"
+
+:CheckDir
+if exist "%Base_Dir%\Output_%Sel_model% (!counter!)\" (
+    set /a counter+=1
+    goto CheckDir
+)
+
+set "output_dir=%Base_Dir%\Output_%Sel_model% (!counter!)"
+echo Creating new folder "!output_dir!"...
+mkdir "!output_dir!"
+
+exit /b
+
+@REM  :NewOutputDir
+@REM  set "counter=1"
+
+@REM  :CheckDir
+@REM  if exist "%Base_Dir%\Output_%Sel_model% (%counter%)\" (
+@REM      set /a counter+=1
+@REM      goto CheckDir
+@REM  )
+
+@REM  REM IF FOLDER EXISTS, CREATE A NEW ONE HERE
+@REM  set "output_dir=%Base_Dir%\Output_%Sel_model% (%counter%)"
+@REM  echo Creating new folder "%output_dir%"...
+@REM  mkdir "%output_dir%"
+
+@REM  exit /b

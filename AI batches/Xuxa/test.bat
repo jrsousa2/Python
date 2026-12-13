@@ -1,0 +1,1 @@
+echo First Input Parameter ^(Model^) was: 
