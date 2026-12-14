@@ -164,7 +164,7 @@ REM IF APPLICABLE, WILL THE ASPECT RATIO FOR THE UPSCALED MATCH THE THE ORIGINAL
 set Aspect_ratio_change=N
 
 REM INPUT QUALITY (ONLY USED FOR IRIS)
-set Input_quality=high
+set Input_quality=low
 
 REM 0=no denoise, 0.1 to 1 (higher=remove more noise)
 set noise=0

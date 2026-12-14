@@ -26,7 +26,9 @@ def transcribe_audio(audio_path, lang):
     return result['alternative'][0]['transcript']
 
 # Example usage
-audio_path = "D:\\Videos\Lula\\Debate_crop.wav"
+# audio_path = "D:\\Videos\Lula\\Debate_crop.wav"
+audio_path = r"D:\Videos\Xuxa\2026-12-13 22-18-45.wav"
+
 transcript = transcribe_audio(audio_path, "pt-BR")
 
 # Print transcription

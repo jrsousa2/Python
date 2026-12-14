@@ -41,7 +41,7 @@ def load_model_to_dev():
     # Load Whisper model
     # "Large" model is required for transcription/translation
     # Move model to GPU if available
-    model = whisper.load_model("large").to(device)
+    model = whisper.load_model("medium").to(device)
     return model
 
 # task_pmt = translate / transcribe
@@ -91,9 +91,9 @@ def generate_srt(audio_path, task_pmt, audio_lang="en", output_srt="subtitles.sr
 # output_file = "D:\\Videos\\Arosio\\subtitles.srt"
 if __name__=="__main__":
 
-    Base_dir = r"D:\Videos\Block Adobe"
+    Base_dir = r"D:\Videos\Xuxa" # D:\Videos\Xuxa\2026-12-13 22-18-45.wav
 
-    input_file = rf"{Base_dir}\Jose-Adobe-PT.mp3"
+    input_file = rf"{Base_dir}\2026-12-13 22-18-45.wav"
 
     #input_file = "D:\\Videos\\n8n\\Sound\\audio1.mp3"
     output_file = rf"{Base_dir}\Subtitles.srt"
