@@ -9,15 +9,12 @@ import os
 # PARAMETERS
 # --------------------------------------------------
 
-Input_Dir = r"D:\Videos\Xuxa\Input-rand"
-
-
-Input_Dir = r"D:\Videos\Xuxa\Estrela"
-Output_Dir = r"D:\Videos\Xuxa\Chroma-out-rand-2"
+Input_Dir = r"D:\Videos\Xuxa_cut_P1\Input"
+Output_Dir = r"D:\Videos\Xuxa_cut_P1\Chroma-out"
 
 # [Chroma_Phase, Chroma_Saturation, Chroma_Offset_I, Chroma_Offset_Q]
 
-Chroma_Params = [50,	1.1,	0,	0.05]
+Chroma_Params = [50, 1.1, 0, 0.05] #[50, 1.1, 0, 0.05]
 # [20, 1.2, -0.05, 0.05]
 
 os.makedirs(Output_Dir, exist_ok=True)

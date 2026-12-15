@@ -1,6 +1,6 @@
 @echo off
 REM THIS CODE WAS CREATED BY JOSE R. SOUSA
-REM SIX INPUT PARAMETERS NEED TO BE PASSED TO THE CODE AT CALL TIME
+REM SEVEN INPUT PARAMETERS NEED TO BE PASSED TO THE CODE AT CALL TIME
 REM 6TH PMT (Y) IS ONLY USED TO RENAME FILES IN THE INPUT FOLDER SO THEY ARE LIKE: FRAME_0001-FRAME_N
 REM E.G.: call_AI proteus 1 input-3 "" pause N 20
 REM "" IN THE OUTPUT FOLDER SAYS TO CREATE A NEW OUTPUT FOLDER AT THE FIRST RUN
@@ -17,6 +17,10 @@ REM THE 4TH PARAMETER IS THE OUTPUT FOLDER (USED IN THE LOGIC).
 REM IF CALLING THE SCRIPT FOR FIRST TIME, LEAVE IT BLANK ("")
 
 REM THE 5TH PARAMETER IS TO PAUSE TO CHECK THE VALUE OF THE PMTS.
+
+REM THE 6TH PARAMETER IS TO RENAME FRAMES
+
+REM THE 7TH PARAMETER IS THE NUMBER OF FRAMES TO PROCESS
 
 REM IT SEEMS THAT FILTER NEEDS AT LEAST 4 IMAGES TO PROCESS OR IT WON'T DO IT.
 setlocal enabledelayedexpansion
@@ -351,7 +355,7 @@ echo 3rd Input Parameter ^(Input Subfolder=%Input_subdir%^) was: %3
 echo 4th Input Parameter ^(Output Folder=%output_dir%^) was: %4
 echo 5th Input Parameter ^(Pause=%inp_pause%^) was: %5
 echo 6th Input Parameter ^(Renaming=%inp_rename%^) was: %6
-echo 6th Input Parameter ^(Process=%Frames_nbr%^) was: %7
+echo 7th Input Parameter ^(Process=%Frames_nbr%^) was: %7
 
 echo.
 echo INPUT FOLDER is "%Input_dir%"

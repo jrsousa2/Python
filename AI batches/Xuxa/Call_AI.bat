@@ -1,8 +1,8 @@
 @echo off
 REM THIS CODE WAS CREATED BY JOSE R. SOUSA
-REM SIX INPUT PARAMETERS NEED TO BE PASSED TO THE CODE AT CALL TIME
+REM SEVEN INPUT PARAMETERS NEED TO BE PASSED TO THE CODE AT CALL TIME
 REM 6TH PMT (Y) IS ONLY USED TO RENAME FILES IN THE INPUT FOLDER SO THEY ARE LIKE: FRAME_0001-FRAME_N
-REM E.G.: call_AI proteus 1 input-3 "" pause N
+REM E.G.: call_AI proteus 1 input-3 "" pause N 20
 REM "" IN THE OUTPUT FOLDER SAYS TO CREATE A NEW OUTPUT FOLDER AT THE FIRST RUN
 REM TO IGNORE A PMT, USE "" FOR IT
 
@@ -17,6 +17,10 @@ REM THE 4TH PARAMETER IS THE OUTPUT FOLDER (USED IN THE LOGIC).
 REM IF CALLING THE SCRIPT FOR FIRST TIME, LEAVE IT BLANK ("")
 
 REM THE 5TH PARAMETER IS TO PAUSE TO CHECK THE VALUE OF THE PMTS.
+
+REM THE 6TH PARAMETER IS TO RENAME FRAMES
+
+REM THE 7TH PARAMETER IS THE NUMBER OF FRAMES TO PROCESS
 
 REM IT SEEMS THAT FILTER NEEDS AT LEAST 4 IMAGES TO PROCESS OR IT WON'T DO IT.
 setlocal enabledelayedexpansion
@@ -38,6 +42,8 @@ REM Pause
 set inp_pause=%~5
 REM FRAME Renaming
 set inp_rename=%~6
+REM Number of frames to process
+set Frames_nbr=%~7
 
 REM THE DEFAULT MODEL
 if "%Sel_model%"=="" (
@@ -61,7 +67,7 @@ if "%Input_subdir%"=="" (
 )    
 
 REM SET THE BASE DIRECTORY HERE AND THE REST IS MOSTLY AUTOMATICALLY SET
-set Base_dir=D:\Videos\Xuxa
+set Base_dir=D:\Videos\Gato
 
 REM SET INPUT AND OUTPUT DIRECTORIES
 set Input_dir=%Base_Dir%\%Input_subdir%
@@ -345,14 +351,14 @@ REM DISPLAYS INPUT/OUTPUT
 echo.
 echo 1st Input Parameter ^(Model=%Sel_Model%^) was: %1
 echo 2nd Input Parameter ^(Scaling=%Scale_factor%^) was: %2 
-echo 3rd Input Parameter ^(Input Folder=%Input_subdir%^) was: %3
+echo 3rd Input Parameter ^(Input Subfolder=%Input_subdir%^) was: %3
 echo 4th Input Parameter ^(Output Folder=%output_dir%^) was: %4
 echo 5th Input Parameter ^(Pause=%inp_pause%^) was: %5
 echo 6th Input Parameter ^(Renaming=%inp_rename%^) was: %6
+echo 7th Input Parameter ^(Process=%Frames_nbr%^) was: %7
 
 echo.
 echo INPUT FOLDER is "%Input_dir%"
-echo OUTPUT FOLDER is "%Output_dir%"
 echo.
 
 echo Scale_factor=%Scale_factor%
@@ -415,9 +421,31 @@ REM set frames_done_pls_1=30
 REM TURN OFF DISPLAY OF CMDS
 REM @echo on
 
+REM IF JUST A TEST, MAX_FRAMES IS THE INPUT PMT
+if "%Frames_nbr%" neq "" (
+   if "%Frames_nbr%" lss %total_frames% (
+        set Max_frames=%Frames_nbr%
+) else (
+        set Max_frames=%total_frames%
+)
+)
+
 REM DISPLAY INFO BEFORE PROCEEDING
 echo Found %frames_done% %Ext% files in the output directory ^(out of %total_frames%^)
 echo Next frame: %frames_done_pls_1%
+echo.
+
+REM CALCULATE HOW MANY FRAMES STILL NEED TO BE PROCESSED
+set /a Frames_to_process=Max_frames-frames_done
+
+REM DISPLAYS INFO ABOUT HOW MANY TO RUN
+echo Processing %Max_frames% frames
+echo Frames that remain: %Frames_to_process%
+echo.
+
+REM THE CODE AS WILL BE RUN WITH TVAI FILTER
+echo BELOW IS THE CMD THAT WILL BE RUN
+echo ffmpeg -hide_banner -hwaccel_device 0 -start_number %frames_done_pls_1% -i "%input_dir%\frame_%%04d.%Ext%" -frames:v %Frames_to_process% "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number %frames_done_pls_1% -y "%output_dir%\frame_%%04d.%Ext%"
 echo.
 
 REM CHECK IF THE VARIABLES ARE RIGHT
@@ -426,15 +454,10 @@ if /I "%inp_pause%"=="pause" (
 ) 
 
 REM CHECK IF THE CODE NEEDS TO RUN
-if %frames_done_pls_1% lss %total_frames% (
-
-REM THE CODE AS WILL BE RUN WITH TVAI FILTER
-echo BELOW IS THE CMD THAT WILL BE RUN
-echo ffmpeg -hide_banner -hwaccel_device 0 -start_number %frames_done_pls_1% -i "%input_dir%\frame_%%04d.%Ext%" "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number %frames_done_pls_1% -y "%output_dir%\frame_%%04d.%Ext%"
-echo.
+if %frames_done_pls_1% lss %Max_frames% (
 
     REM RUN THE MAIN COMMAND
-    ffmpeg -hide_banner -hwaccel_device 0 -start_number %frames_done_pls_1% -i "%input_dir%\frame_%%04d.%Ext%"  "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number  %frames_done_pls_1% -y "%output_dir%\frame_%%04d.%Ext%"
+    ffmpeg -hide_banner -hwaccel_device 0 -start_number %frames_done_pls_1% -i "%input_dir%\frame_%%04d.%Ext%" -frames:v %Frames_to_process% "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number  %frames_done_pls_1% -y "%output_dir%\frame_%%04d.%Ext%"
     
     REM IN THE FUTURE, GENERALIZE THE APPROACH TO A NON-CONTINUOUS SEQ OF FRAMES
     REM ffmpeg -hide_banner -hwaccel_device 0 -start_number %frames_done_pls_1% -i "%input_dir%\frame_%%04d.%Ext%"  "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number  %frames_done_pls_1% -y "%output_dir%\frame_%%04d.%Ext%"
@@ -453,7 +476,7 @@ echo.
     REM echo "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%" "pause" "N"
 
     rem call_AI AGAIN WITH THE SAME INPUT PMTS AS BEFORE
-    call "%~dp0%~nx0" "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%" "N" "N"
+    call "%~dp0%~nx0" "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%" "N" "N" "%Frames_nbr%"
 
 ) else (
     D:

@@ -63,7 +63,7 @@ ffmpeg -i "D:\Videos\Xuxa\Xuxa.mp4" -vn -c:a copy "D:\Videos\Xuxa\Xuxa_audio.aac
 # OVERLAY "LIKE ICON" TO THE 350 FIRST FRAMES (~12 SECS)
 
 # FINAL CMD W-w-10:2 (1st pos: 10 pixels from the right 2nd pos: 90 pixels below top)
-ffmpeg -start_number 450 -i D:\Videos\Xuxa\Bef_Overlay\frame_%04d.png -i "D:\Python\AI batches\Icons\Final-Transp.png" -frames:v 350 -filter_complex overlay=W-w-10:50 -start_number 450 -y D:\Videos\Xuxa\Output_Iris\frame_%04d.png
+ffmpeg -start_number 450 -i D:\Videos\Xuxa\Bef_Overlay\frame_%04d.png -i "D:\Python\AI batches\Icons\Final-resized.png" -frames:v 350 -filter_complex overlay=W-w-10:50 -start_number 450 -y D:\Videos\Xuxa\Output_Iris\frame_%04d.png
 
 #####################################################################################################
 #####################################################################################################
