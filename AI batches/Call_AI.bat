@@ -6,21 +6,16 @@ REM E.G.: call_AI proteus 1 input-3 "" pause N 20
 REM "" IN THE OUTPUT FOLDER SAYS TO CREATE A NEW OUTPUT FOLDER AT THE FIRST RUN
 REM TO IGNORE A PMT, USE "" FOR IT
 
-REM THE 1ST PMT IS THE MODEL 
-REM IT CAN BE: Proteus Iris / Nyx / Artemis / Theia / Gaia (for HQ footage)
-
-REM THE 2ND PARAMETER IS THE SCALING FACTOR (1, 2, 4). FOR 0, CHANGE MANUALLY.
-
-REM THE 3RD PARAMETER IS THE INPUT FOLDER.
-
-REM THE 4TH PARAMETER IS THE OUTPUT FOLDER (USED IN THE LOGIC).
-REM IF CALLING THE SCRIPT FOR FIRST TIME, LEAVE IT BLANK ("")
-
-REM THE 5TH PARAMETER IS TO PAUSE TO CHECK THE VALUE OF THE PMTS.
-
-REM THE 6TH PARAMETER IS TO RENAME FRAMES
-
-REM THE 7TH PARAMETER IS THE NUMBER OF FRAMES TO PROCESS
+REM PMT 1) THE ENHANCE MODEL (Proteus / Iris / Nyx / Artemis / Theia / Gaia for HQ footage)
+REM PMT 2) THE SCALING FACTOR (1, 2, 4). FOR 0, CHANGE MANUALLY.
+REM PMT 3) THE INTERPOLATION MODEL (apo-8 / chr-2)
+REM PMT 4) THE ORIGINAL FPS
+REM PMT 5) THE TARGET FPS
+REM PMT 6) THE INPUT FOLDER.
+REM PMT 7) THE OUTPUT FOLDER (USED IN THE LOGIC). LEAVE IT BLANK ("")
+REM PMT 8) PAUSE TO CHECK THE PMT VALUES (Pause).
+REM PMT 9) Y TO RENAME FRAMES
+REM PMT 10) THE NUMBER OF FRAMES TO PROCESS
 
 REM IT SEEMS THAT FILTER NEEDS AT LEAST 4 IMAGES TO PROCESS OR IT WON'T DO IT.
 setlocal enabledelayedexpansion
@@ -29,21 +24,61 @@ REM SET ALL INPUT PARAMETERS (CODE SETS A DEFAULT FOR NO PARAMETER PROVIDED)
 REM setlocal
 
 REM #########################################################################
+REM READS THE INPUT PMTS
 
 REM Model
 set Sel_model=%~1
 REM Scaling
 set Scale_factor=%~2
+
+REM IM
+set Inter_model=%~3
+REM ORIGINAL FPS
+set Orig_FPS=%~4
+REM TARGET FPS
+set Tarfet_FPS=%~5
+
 REM Input Folder
-set Input_subdir=%~3
+set Input_Subdir=%~6
 REM Output Folder
-set output_dir=%~4
+set Output_dir=%~7
 REM Pause
-set inp_pause=%~5
+set Inp_Pause=%~8
 REM FRAME Renaming
-set inp_rename=%~6
+set inp_rename=%~9
 REM Number of frames to process
-set Frames_nbr=%~7
+set Frames_nbr=%~10
+
+REM SET THE BASE DIRECTORY HERE AND THE REST IS MOSTLY AUTOMATICALLY SET
+set "Base_Dir=%CD%"
+
+REM SETS THE INPUT SUB-DIRECTORY
+if "%Input_subdir%"=="" (
+    set "Input_subdir=Input"
+    echo Input folder not provided, using "Input"!
+)    
+
+REM SET INPUT AND OUTPUT DIRECTORIES
+set Input_dir=%Base_Dir%\%Input_subdir%
+
+if not exist "%Input_Dir%\" (
+    echo Input folder doesn't exist! 
+    echo Usage: %~nx0 PMT1 PMT2 PMT3 PMT4 PMT5 PMT6 PMT7 PMT8 PMT9 PMT10
+    echo PMT 1: THE ENHANCE MODEL ^(Proteus / Iris / Nyx / Artemis / Theia / Gaia^)
+    echo PMT 2: THE SCALING FACTOR ^(0, 1, 2, 4^) 0-MANUALLY
+    echo PMT 3: THE INTERPOLATION MODEL ^(apo-8 / chr-2^):
+    echo PMT 4: THE ORIGINAL FPS
+    echo PMT 5: THE TARGET FPS
+    echo PMT 6: THE INPUT FOLDER.
+    echo PMT 7: THE OUTPUT FOLDER ^(USED IN THE LOGIC^):. LEAVE IT BLANK.
+    echo PMT 8: PAUSE TO CHECK THE PMT VALUES ^(Pause^):
+    echo PMT 9: Y TO RENAME FRAMES
+    echo PMT 10: THE NUMBER OF FRAMES TO PROCESS
+    exit /b 1
+)
+
+REM #########################################################################
+REM START OF THE LOGIC
 
 REM THE DEFAULT MODEL
 if "%Sel_model%"=="" (
@@ -59,18 +94,6 @@ REM IF SCALE PMT IS NOT PASSED, ASSUMES 1 (NO UPSCALING)
 if "%Scale_factor%"=="" (
     set "Scale_factor=1"
 )
-
-REM SETS THE INPUT SUB-DIRECTORY
-if "%Input_subdir%"=="" (
-    set "Input_subdir=Input"
-    echo Input folder not provided, using "Input"!
-)    
-
-REM SET THE BASE DIRECTORY HERE AND THE REST IS MOSTLY AUTOMATICALLY SET
-set Base_dir=D:\Videos\Gato
-
-REM SET INPUT AND OUTPUT DIRECTORIES
-set Input_dir=%Base_Dir%\%Input_subdir%
 
 REM THE OUTPUT FOLDER IS NAMED AFTER THE CHOSEN MODEL
 REM AT THE FIRST CALL, "" INDICATES TO CREATE A NEW OUTPUT FOLDER
@@ -176,12 +199,6 @@ REM 0=no denoise, 0.1 to 1 (higher=remove more noise)
 set noise=0
 
 REM Sharpen/enhance details: 0.1 to 1 (0=no sharpening)
-set details=0
-
-REM Optional slight blur before processing (0=no pre-blur)
-set preblur=0
-
-REM Recover Detail (rdt)
 REM Purpose: tells the AI to try to add or enhance fine textures and micro-details in the frame
 REM that may have been lost due to compression, blur, or denoising.
 REM Effect: makes edges sharper, surfaces more detailed.
@@ -191,7 +208,17 @@ REM Default / safe: 0.3 – 0.4
 REM Adds visible detail without making textures harsh or unnatural
 REM Stronger: 0.5 – 0.6
 REM For softer or compressed footage, but can look "crispy" if too high
-set rdt=0.3
+set details=0
+
+REM Optional slight blur before processing (0=no pre-blur)
+set preblur=0
+
+REM Recover Detail (rdt)
+REM Stands for Replace Duplicate Threshold.
+REM It controls how sensitive Topaz is when identifying duplicate or nearly identical frames:
+REM -Higher sensitivity: more similar frames may be replaced with interpolated frames.
+REM -Lower sensitivity: fewer frames are treated as duplicates.
+set rdt=0.1
 
 REM RECOVER ORIGINAL DETAIL / BLEND 
 REM IN MODELS: PROTEUS/IRIS/NYX/ARTEMIS
@@ -303,25 +330,35 @@ if /I %Input_quality%==low (
  set Iris_model=iris-3
 )
 
-REM PROTEUS: GENERAL ENHANCEMENT FOR MOST VIDEOS
-set Proteus="tvai_up=model=prob-4%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
+REM INTERPOLATION
+if /I "%Inter_model%" neq "" (
+ set "Inter_model_res=tvai_fi=model=%Inter_model%:slowmo=1:rdt=%rdt%:fps=%target_FPS%:device=0:vram=%vram%:instances=%instances%,"
+) else (
+ set "Inter_model_res="
+)
+
+REM PROTEUS: GENERAL ENHANCEMENT FOR MOST VIDEOS 
+REM IT HAS THE PMT RDT IF INTERPOLATION
+set Proteus="%Inter_model_res%tvai_up=model=prob-4%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
 REM IRIS: SPECIAL ENHANCEMENT FOR FACES 
 REM Iris doesn't have pmt: rdt=%rdt% 
-set Iris="tvai_up=model=%Iris_model%%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
+set Iris="%Inter_model_res%tvai_up=model=%Iris_model%%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
 REM NYX: DEDICATED DENOISING
-set Nyx="tvai_up=model=nyx-3%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
+set Nyx="%Inter_model_res%tvai_up=model=nyx-3%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
 REM ARTEMIS: DENOISE AND SHARPEN
-set Artemis="tvai_up=model=ahq-12%Scale_pmt%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
+set Artemis="%Inter_model_res%tvai_up=model=ahq-12%Scale_pmt%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
 REM THEIA: HIGH FIDELITY AND DETAIL ENHANCEMENT
-set Theia="tvai_up=model=thf-4%Scale_pmt%:noise=%noise%:blur=0:compression=0:device=0:vram=%vram%:instances=%instances%%Re_scale%"
+set Theia="%Inter_model_res%tvai_up=model=thf-4%Scale_pmt%:noise=%noise%:blur=0:compression=0:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
 REM GAIA: Upscale HQ: If your goal is to upscale high-quality footage to HD or 4K resolutions while 
 REM preserving details, Gaia is a suitable choice. 
-set Gaia="tvai_up=model=ghq-5%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
+set Gaia="%Inter_model_res%tvai_up=model=ghq-5%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
+
+
 
 REM #########################################################################
 REM SET THE CHOSEN MODEL
