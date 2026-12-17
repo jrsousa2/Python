@@ -240,7 +240,7 @@ REM VALUES=1 (fastest) To 8 (slowest) (Default=0)
 set estimate=0
 
 REM VRAM USE AS A PERC OF GPU VRAM
-set vram=0.9
+set vram=0.6
 
 REM INSTANCES (DEFAULT IS 1)
 set instances=1
@@ -475,9 +475,8 @@ if "%Inter_model%" neq "" (
     REM TOTAL FRAMES    
     for /f %%R in ('powershell -NoProfile -Command "[math]::Round(%total_inp_frames% * !ratio!)"') do set "total_frames_to_do=%%R"
 
-    REM NEXT FRAME TO DO
-    set /a remain_frames = total_frames_to_do-frames_done
-    for /f %%R in ('powershell -NoProfile -Command "[math]::Round(-%total_inp_frames% + 1 + !remain_frames! / !ratio!)"') do set "next_inp_frame_to_do=%%R"
+    REM NEXT INPUT FRAME TO DO
+    for /f %%R in ('powershell -NoProfile -Command "[math]::Round(1 + %frames_done% / !ratio!)"') do set "next_inp_frame_to_do=%%R"
 ) else (
     set ratio=1
     set "total_frames_to_do=%total_inp_frames%"
@@ -532,7 +531,7 @@ if /I "%inp_pause%"=="pause" (
 ) 
 
 REM CHECK IF THE CODE NEEDS TO RUN
-if %next_inp_frame_to_do% lss %Max_frames% (
+if %next_out_frame_to_do% lss %Max_frames% (
 
     REM RUN THE MAIN COMMAND
     ffmpeg -hide_banner -hwaccel_device 0 -framerate "%orig_FPS%" -start_number %next_inp_frame_to_do% -i "%input_dir%\frame_%%04d.%Ext%" %Frames_to_process_cmd% "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number  %next_out_frame_to_do% "%output_dir%\frame_%%04d.%Ext%"
@@ -554,7 +553,7 @@ if %next_inp_frame_to_do% lss %Max_frames% (
     REM echo "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%" "pause" "N"
 
     rem call_AI AGAIN WITH THE SAME INPUT PMTS AS BEFORE
-    call "%call_pgm%" "%Sel_Model%" "%Scale_factor%" "%Inter_model%" "%orig_FPS%" "%target_FPS%" "%Input_subdir%" "%Output_dir%" "%inp_pause%" "N" "%Req_frames%"
+    call "call_AI" "%Sel_Model%" "%Scale_factor%" "%Inter_model%" "%orig_FPS%" "%target_FPS%" "%Input_subdir%" "%Output_dir%" "%inp_pause%" "N" "%Req_frames%"
 
 ) else (
     D:
