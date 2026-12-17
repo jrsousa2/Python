@@ -2,7 +2,7 @@
 REM THIS CODE WAS CREATED BY JOSE R. SOUSA
 REM SEVEN INPUT PARAMETERS NEED TO BE PASSED TO THE CODE AT CALL TIME
 REM 6TH PMT (Y) IS ONLY USED TO RENAME FILES IN THE INPUT FOLDER SO THEY ARE LIKE: FRAME_0001-FRAME_N
-REM E.G.: call_AI proteus 1 input-3 "" pause N 20
+REM E.G.: call_AI Proteus 1 chr-2 15 24 input-3 "" pause N 20
 REM "" IN THE OUTPUT FOLDER SAYS TO CREATE A NEW OUTPUT FOLDER AT THE FIRST RUN
 REM TO IGNORE A PMT, USE "" FOR IT
 
@@ -12,7 +12,7 @@ REM PMT 3) THE INTERPOLATION MODEL (apo-8 / chr-2)
 REM PMT 4) THE ORIGINAL FPS
 REM PMT 5) THE TARGET FPS
 REM PMT 6) THE INPUT FOLDER.
-REM PMT 7) THE OUTPUT FOLDER (USED IN THE LOGIC). LEAVE IT BLANK ("")
+REM PMT 7) THE OUT FOLDER/FLAG
 REM PMT 8) PAUSE TO CHECK THE PMT VALUES (Pause).
 REM PMT 9) Y TO RENAME FRAMES
 REM PMT 10) THE NUMBER OF FRAMES TO PROCESS
@@ -36,8 +36,7 @@ set Inter_model=%~3
 REM ORIGINAL FPS
 set Orig_FPS=%~4
 REM TARGET FPS
-set Tarfet_FPS=%~5
-
+set Target_FPS=%~5
 REM Input Folder
 set Input_Subdir=%~6
 REM Output Folder
@@ -46,8 +45,11 @@ REM Pause
 set Inp_Pause=%~8
 REM FRAME Renaming
 set inp_rename=%~9
+REM CALL THE PGM
+set call_pgm="%~dp0%~nx0"
 REM Number of frames to process
-set Frames_nbr=%~10
+shift
+set Req_frames=%~9
 
 REM SET THE BASE DIRECTORY HERE AND THE REST IS MOSTLY AUTOMATICALLY SET
 set "Base_Dir=%CD%"
@@ -63,14 +65,14 @@ set Input_dir=%Base_Dir%\%Input_subdir%
 
 if not exist "%Input_Dir%\" (
     echo Input folder doesn't exist! 
-    echo Usage: %~nx0 PMT1 PMT2 PMT3 PMT4 PMT5 PMT6 PMT7 PMT8 PMT9 PMT10
+    echo Usage: Call_AI PMT1 PMT2 PMT3 PMT4 PMT5 PMT6 PMT7 PMT8 PMT9 PMT10
     echo PMT 1: THE ENHANCE MODEL ^(Proteus / Iris / Nyx / Artemis / Theia / Gaia^)
-    echo PMT 2: THE SCALING FACTOR ^(0, 1, 2, 4^) 0-MANUALLY
+    echo PMT 2: THE SCALING FACTOR ^(0, 1, 2, 4^): 0-MANUALLY
     echo PMT 3: THE INTERPOLATION MODEL ^(apo-8 / chr-2^):
     echo PMT 4: THE ORIGINAL FPS
     echo PMT 5: THE TARGET FPS
     echo PMT 6: THE INPUT FOLDER.
-    echo PMT 7: THE OUTPUT FOLDER ^(USED IN THE LOGIC^):. LEAVE IT BLANK.
+    echo PMT 7: THE OUTPUT FOLDER ^(LEAVE BLANK^)
     echo PMT 8: PAUSE TO CHECK THE PMT VALUES ^(Pause^):
     echo PMT 9: Y TO RENAME FRAMES
     echo PMT 10: THE NUMBER OF FRAMES TO PROCESS
@@ -214,6 +216,7 @@ REM Optional slight blur before processing (0=no pre-blur)
 set preblur=0
 
 REM Recover Detail (rdt)
+REM USED IN INTERPOLATION
 REM Stands for Replace Duplicate Threshold.
 REM It controls how sensitive Topaz is when identifying duplicate or nearly identical frames:
 REM -Higher sensitivity: more similar frames may be replaced with interpolated frames.
@@ -324,14 +327,23 @@ REM ############################################################################
 
 REM DEFINE THE 6 MODELS
 REM IMO, THE HIGH QUALITY MODEL IS 3 ACTUALLY, NOT 2
-if /I %Input_quality%==low (
+if /I "%Input_quality%"=="low" (
  set Iris_model=iris-2
 ) else (
  set Iris_model=iris-3
 )
 
+REM CHECK IF INTERPOLATION MODEL IS CORRECT
+if /I "%Inter_model%"=="chr-2" (
+    set "Inter_model_match=1"
+) else if /I "%Inter_model%"=="apo-8" (
+    set "Inter_model_match=1"
+) else (
+    set "Inter_model_match=0"
+) 
+
 REM INTERPOLATION
-if /I "%Inter_model%" neq "" (
+if "%Inter_model_match%"=="1" (
  set "Inter_model_res=tvai_fi=model=%Inter_model%:slowmo=1:rdt=%rdt%:fps=%target_FPS%:device=0:vram=%vram%:instances=%instances%,"
 ) else (
  set "Inter_model_res="
@@ -386,16 +398,20 @@ REM #########################################################################
 REM DISPLAYS INPUT/OUTPUT
 
 echo.
-echo 1st Input Parameter ^(Model=%Sel_Model%^) was: %1
-echo 2nd Input Parameter ^(Scaling=%Scale_factor%^) was: %2 
-echo 3rd Input Parameter ^(Input Subfolder=%Input_subdir%^) was: %3
-echo 4th Input Parameter ^(Output Folder=%output_dir%^) was: %4
-echo 5th Input Parameter ^(Pause=%inp_pause%^) was: %5
-echo 6th Input Parameter ^(Renaming=%inp_rename%^) was: %6
-echo 7th Input Parameter ^(Process=%Frames_nbr%^) was: %7
+echo PMT 1: ^(Model=%Sel_Model%^) was: %1
+echo PMT 2: ^(Scaling=%Scale_factor%^) was: %2 
+echo PMT 3: ^(Interpolation=%Inter_model%^) was: %3 
+echo PMT 4: ^(Orig FPS=%orig_FPS%^) was: %4 
+echo PMT 5: ^(Target FPS=%target_FPS%^) was: %5
+echo PMT 6: ^(Input Subfolder=%Input_subdir%^) was: %6
+echo PMT 6: ^(Output Folder=%output_dir%^) was: %7
+echo PMT 8: ^(Pause=%Inp_pause%^) was: %8
+echo PMT 9: ^(Renaming=%inp_rename%^) was: %9
+echo PMT 10: ^(Process=%Req_frames%^) was: %10
 
 echo.
 echo INPUT FOLDER is "%Input_dir%"
+echo Pgm call: %call_pgm%
 echo.
 
 echo Scale_factor=%Scale_factor%
@@ -441,48 +457,73 @@ echo.
 
 REM #########################################################################
 
-:: Count image files in the Input directory
-for /f %%A in ('dir /b /a-d "%input_dir%\*.%Ext%" 2^>nul ^| find /c /v ""') do set total_frames=%%A
+REM Count image files in the Input directory
+for /f %%A in ('dir /b /a-d "%input_dir%\*.%Ext%" 2^>nul ^| find /c /v ""') do set total_inp_frames=%%A
 
-
-:: Count image files in the output directory
+REM Count image files in the output directory
 for /f %%A in ('dir /b /a-d "%output_dir%\*.%Ext%" 2^>nul ^| find /c /v ""') do set frames_done=%%A
 
+REM THE NBR OF THE NEXT OUTPUT FRAME
+REM IT'S EQUAL REGARDLESS OF THE RATIO
+set /a next_out_frame_to_do=frames_done+1
 
-REM Increment count by 1
-set /a frames_done_pls_1=%frames_done%+1
+REM THE RATIO BETWEEN TARGET AND ORIGINAL FPS
+if "%Inter_model%" neq "" (
+    REM INTERPOLATION RATIO
+    for /f %%R in ('powershell -NoProfile -Command "%target_FPS% / %orig_FPS%"') do set "ratio=%%R"
+
+    REM TOTAL FRAMES    
+    for /f %%R in ('powershell -NoProfile -Command "[math]::Round(%total_inp_frames% * !ratio!)"') do set "total_frames_to_do=%%R"
+
+    REM NEXT FRAME TO DO
+    set /a remain_frames = total_frames_to_do-frames_done
+    for /f %%R in ('powershell -NoProfile -Command "[math]::Round(-%total_inp_frames% + 1 + !remain_frames! / !ratio!)"') do set "next_inp_frame_to_do=%%R"
+) else (
+    set ratio=1
+    set "total_frames_to_do=%total_inp_frames%"
+    set next_inp_frame_to_do=%next_out_frame_to_do%
+)    
 
 REM SET START FRAME MANUALLY
-REM set frames_done_pls_1=30
+REM set next_inp_frame_to_do=30
 
 REM TURN OFF DISPLAY OF CMDS
 REM @echo on
 
-REM IF JUST A TEST, MAX_FRAMES IS THE INPUT PMT
-if "%Frames_nbr%" neq "" (
-   if "%Frames_nbr%" lss %total_frames% (
-        set Max_frames=%Frames_nbr%
+REM MAX_FRAMES IS THE REQUIRED NUMBER OF FRAMES IF PROVIDED
+REM IT'S ALWAYS LESS OR EQUAL TO THE TOTAL FRAMES
+if "%Req_frames%" neq "" (
+   if "%Req_frames%" lss %total_frames_to_do% (
+        set Max_frames=%Req_frames%
 ) else (
-        set Max_frames=%total_frames%
+        set Max_frames=%total_frames_to_do%
 )
-)
-
-REM DISPLAY INFO BEFORE PROCEEDING
-echo Found %frames_done% %Ext% files in the output directory ^(out of %total_frames%^)
-echo Next frame: %frames_done_pls_1%
-echo.
+) else (
+    set Max_frames=%total_frames_to_do%
+)    
 
 REM CALCULATE HOW MANY FRAMES STILL NEED TO BE PROCESSED
-set /a Frames_to_process=Max_frames-frames_done
+set /a Frames_left_to_do=Max_frames-frames_done
 
-REM DISPLAYS INFO ABOUT HOW MANY TO RUN
-echo Processing %Max_frames% frames
-echo Frames that remain: %Frames_to_process%
+REM DISPLAY INFO BEFORE PROCEEDING
+echo Interpolation Ratio: %Ratio%
+echo Found %total_inp_frames% (^%Ext%^) files in the input folder
+echo Found %frames_done% (^%Ext%^) files in the output folder ^(Out of %total_frames_to_do% to do^)
+echo Processing %Max_frames% frames ^(Required: %Req_frames%^)
+echo Frames left to do: %Frames_left_to_do%
+echo Next input frame to do: %next_inp_frame_to_do% ^(Next output: %next_out_frame_to_do%^)
 echo.
+
+REM IF JUST A TEST, MAX_FRAMES IS THE INPUT PMT
+if "%Req_frames%" neq "" (
+    set "Frames_to_process_cmd=-frames:v %Frames_left_to_do%"
+) else (
+    set "Frames_to_process_cmd="
+)
 
 REM THE CODE AS WILL BE RUN WITH TVAI FILTER
 echo BELOW IS THE CMD THAT WILL BE RUN
-echo ffmpeg -hide_banner -hwaccel_device 0 -start_number %frames_done_pls_1% -i "%input_dir%\frame_%%04d.%Ext%" -frames:v %Frames_to_process% "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number %frames_done_pls_1% -y "%output_dir%\frame_%%04d.%Ext%"
+echo ffmpeg -hide_banner -hwaccel_device 0 -framerate "%orig_FPS%" -start_number %next_inp_frame_to_do% -i "%input_dir%\frame_%%04d.%Ext%" %Frames_to_process_cmd% "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number %next_out_frame_to_do% "%output_dir%\frame_%%04d.%Ext%"
 echo.
 
 REM CHECK IF THE VARIABLES ARE RIGHT
@@ -491,13 +532,13 @@ if /I "%inp_pause%"=="pause" (
 ) 
 
 REM CHECK IF THE CODE NEEDS TO RUN
-if %frames_done_pls_1% lss %Max_frames% (
+if %next_inp_frame_to_do% lss %Max_frames% (
 
     REM RUN THE MAIN COMMAND
-    ffmpeg -hide_banner -hwaccel_device 0 -start_number %frames_done_pls_1% -i "%input_dir%\frame_%%04d.%Ext%" -frames:v %Frames_to_process% "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number  %frames_done_pls_1% -y "%output_dir%\frame_%%04d.%Ext%"
+    ffmpeg -hide_banner -hwaccel_device 0 -framerate "%orig_FPS%" -start_number %next_inp_frame_to_do% -i "%input_dir%\frame_%%04d.%Ext%" %Frames_to_process_cmd% "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number  %next_out_frame_to_do% "%output_dir%\frame_%%04d.%Ext%"
     
     REM IN THE FUTURE, GENERALIZE THE APPROACH TO A NON-CONTINUOUS SEQ OF FRAMES
-    REM ffmpeg -hide_banner -hwaccel_device 0 -start_number %frames_done_pls_1% -i "%input_dir%\frame_%%04d.%Ext%"  "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number  %frames_done_pls_1% -y "%output_dir%\frame_%%04d.%Ext%"
+    REM ffmpeg -hide_banner -hwaccel_device 0 -start_number %next_inp_frame_to_do% -i "%input_dir%\frame_%%04d.%Ext%"  "-sws_flags" "spline+accurate_rnd+full_chroma_int" "-filter_complex" %Model% "-c:v" "%Ext%" "-pix_fmt" "rgb24" -start_number  %next_inp_frame_to_do% -y "%output_dir%\frame_%%04d.%Ext%"
     REM -pattern_type glob -i "D:\Videos\Xuxa\input-random-2\frame_*.png"
     
     REM GOES BACK TO ORIGINAL DRIVE:
@@ -513,7 +554,7 @@ if %frames_done_pls_1% lss %Max_frames% (
     REM echo "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%" "pause" "N"
 
     rem call_AI AGAIN WITH THE SAME INPUT PMTS AS BEFORE
-    call "%~dp0%~nx0" "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%" "N" "N" "%Frames_nbr%"
+    call "%call_pgm%" "%Sel_Model%" "%Scale_factor%" "%Inter_model%" "%orig_FPS%" "%target_FPS%" "%Input_subdir%" "%Output_dir%" "%inp_pause%" "N" "%Req_frames%"
 
 ) else (
     D:
