@@ -63,9 +63,14 @@ if "%Input_subdir%"=="" (
 REM SET INPUT AND OUTPUT DIRECTORIES
 set Input_dir=%Base_Dir%\%Input_subdir%
 
-if not exist "%Input_Dir%\" (
+REM ASSUME THE INPUT DIR EXISTS
+set "Dir_Exists=1"
+if not exist "%Input_Dir%\" set "Dir_Exists=1"
+
+if "%Dir_Exists%"=="1" (
     echo Input folder doesn't exist! 
     echo Usage: Call_AI PMT1 PMT2 PMT3 PMT4 PMT5 PMT6 PMT7 PMT8 PMT9 PMT10
+    echo Example: call_AI Proteus 1 chr-2 15 24 input-3 "" pause N 20
     echo PMT 1: THE ENHANCE MODEL ^(Proteus / Iris / Nyx / Artemis / Theia / Gaia^)
     echo PMT 2: THE SCALING FACTOR ^(0, 1, 2, 4^): 0-MANUALLY
     echo PMT 3: THE INTERPOLATION MODEL ^(apo-8 / chr-2^):
@@ -81,6 +86,8 @@ if not exist "%Input_Dir%\" (
 
 REM #########################################################################
 REM START OF THE LOGIC
+if "%Dir_Exists%"=="1" (
+
 
 REM THE DEFAULT MODEL
 if "%Sel_model%"=="" (
@@ -578,3 +585,5 @@ echo Creating new folder "!output_dir!"...
 mkdir "!output_dir!"
 
 exit /b
+
+)
