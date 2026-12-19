@@ -5,3 +5,63 @@ Go to the settings for your Google Account in the application or device you are 
 Just like your normal password, this app password grants complete access to your Google Account. You won't need to remember it, so don't write it down or share it with anyone.
 
 GMAIL_APP_SMTP_PASSWORD
+
+###############################################################################################
+
+
+1. Turn on 2-Step Verification
+
+1. Open your Google Account security settings at myaccount.google.com/security.
+2. Under How you sign in to Google, select 2-Step Verification and finish setup (phone number or authenticator app).
+
+2. Generate the App Password
+
+1. Open the App Passwords on Google Accounts page (https://myaccount.google.com/apppasswords) 
+(or search App passwords inside your Google Account settings).
+2. Enter a clear app/device name (for example, SMTP Mailer or WordPress SMTP).
+3. Click Create / Generate.
+4. Copy the 16-character password right away—Google only shows it once.
+
+3. Plug it into your SMTP settings
+
+• Host / Server: smtp.gmail.com
+• Username: Your full Gmail address (you@gmail.com)
+• Password: Paste the 16-character App Password without spaces (Google usually groups it into four blocks of four).
+• Port & Encryption: 587 with TLS (or 465 with SSL, depending on your client).
+
+AFTER THAT IS DONE, APP PASSWORDS TAB IS CREATED AND SHOULD SHOW IN YOUR GOOGLE ACCOUNT.
+
+################################################################################################
+
+Google no longer allows standard account passwords for third-party scripts, and SMTPServerDisconnected usually occurs when your script connects to the wrong port or encryption method for Gmail. You must generate a 16-character App Password and ensure your code uses port 587 with starttls() (or port 465 with SMTP_SSL).
+
+1. Fix Your Connection & Encryption (Solves SMTPServerDisconnected)
+
+This error happens when your script tries to talk to Gmail over an unencrypted connection or mismatches the port and SSL method. Update your Python connection block to match one of these two valid configurations:
+
+• Option A: Port 587 with STARTTLS (Recommended) python
+import smtplib
+
+with smtplib.SMTP("https://gmail.com", 587) as server:
+    server.ehlo()
+    server.starttls()  # Upgrades connection to secure TLS
+    server.ehlo()
+    server.login("your_email@gmail.com", "your_16_char_app_password")
+    # server.send_message(msg)
+
+Use code with caution.
+
+• Option B: Port 465 with SMTP_SSLpython
+import smtplib
+
+with smtplib.SMTP_SSL("https://gmail.com", 465) as server:
+    server.login("your_email@gmail.com", "your_16_char_app_password")
+    # server.send_message(msg)
+
+OPTION B IS ACTUALLY BETTER AND USED BY THE PYTHON CODE.
+THE URL IS SMTP PER THE PYTHON CODE, SO THE ABOVE URL MAY BE WRONG.
+
+Use code with caution.
+
+(Note: Do not call server.starttls() if you use smtplib.SMTP_SSL on port 465, 
+as that will immediately drop the connection.)

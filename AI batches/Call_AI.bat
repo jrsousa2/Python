@@ -65,9 +65,11 @@ set Input_dir=%Base_Dir%\%Input_subdir%
 
 REM ASSUME THE INPUT DIR EXISTS
 set "Dir_Exists=1"
-if not exist "%Input_Dir%\" set "Dir_Exists=1"
+if not exist "%Input_Dir%\" (
+   set "Dir_Exists=0"
+)
 
-if "%Dir_Exists%"=="1" (
+if "%Dir_Exists%"=="0" (
     echo Input folder doesn't exist! 
     echo Usage: Call_AI PMT1 PMT2 PMT3 PMT4 PMT5 PMT6 PMT7 PMT8 PMT9 PMT10
     echo Example: call_AI Proteus 1 chr-2 15 24 input-3 "" pause N 20
@@ -86,8 +88,6 @@ if "%Dir_Exists%"=="1" (
 
 REM #########################################################################
 REM START OF THE LOGIC
-if "%Dir_Exists%"=="1" (
-
 
 REM THE DEFAULT MODEL
 if "%Sel_model%"=="" (
@@ -106,18 +106,20 @@ if "%Scale_factor%"=="" (
 
 REM THE OUTPUT FOLDER IS NAMED AFTER THE CHOSEN MODEL
 REM AT THE FIRST CALL, "" INDICATES TO CREATE A NEW OUTPUT FOLDER
-if "%output_dir%"=="" (
-    set "output_dir=%Base_Dir%\Output_%Sel_model%"
+if "%Dir_Exists%"=="1" (
+    if "%output_dir%"=="" (
+        set "output_dir=%Base_Dir%\Output_%Sel_model%"
 
-    if exist "%output_dir%\" (
-        echo Folder already exists, creating new one!
-        call :NewOutputDir
+        if exist "%output_dir%\" (
+            echo Folder already exists, creating new one!
+            call :NewOutputDir
+        ) else (
+            echo Folder doesn't exist, creating it...
+            mkdir "!output_dir!"
+        )
     ) else (
-        echo Folder doesn't exist, creating it...
-        mkdir "!output_dir!"
+        echo Not the first call, using the existing output folder!
     )
-) else (
-    echo Not the first call, using the existing output folder!
 )
 
 REM DON'T FORGET TO SET THE INPUT/OUTPUT IMAGE TYPE
@@ -585,5 +587,3 @@ echo Creating new folder "!output_dir!"...
 mkdir "!output_dir!"
 
 exit /b
-
-)
