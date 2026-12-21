@@ -3,6 +3,7 @@
 
 from TTS.api import TTS
 import os
+from os.path import exists
 import warnings
 
 from timeit import default_timer
@@ -36,27 +37,38 @@ tts = TTS("tts_models/multilingual/multi-dataset/xtts_v2").to("cuda")
 # Move to GPU
 #tts.to("cuda")
 
-lang ="pt"
-if lang == "en":
+lang ="EN"
+
+if lang.lower() == "en":
     Sample=(
         "Would it be possible for earth to become rogue and people survive with more advanced technology (tech of say 100 years ahead)?"
-        "Yes, let's unpack it step by step."
-        "What does it mean for Earth to become a rogue planet?" 
+        "Yes, let's unpack it step by step." 
+        "But what does it mean for Earth to become a rogue planet?" 
     )
 else:
     Sample=(
         "Seria possível a Terra se tornar um planeta errante e as pessoas sobreviverem com tecnologia mais avançada (tecnologia de, digamos, 100 anos à frente)?"
         "Sim, vamos analisar passo a passo."
-        "O que significa a Terra se tornar um planeta errante? "
+        "Mas o que significa a Terra se tornar um planeta errante? "
 )
 
-# TTS
-tts.tts_to_file(
-    text = Sample,
-    speaker_wav = r"D:\Videos\Transcribe\Jose-PT.wav" if lang == "pt" else r"D:\Transcribe\Jose-EN.wav",
-    language = lang,
-    file_path = r"F:\TTS\output3.wav"
-)
+path = r"D:\Videos\Clone"
+# SELECTION OF THE AUDIO SAMPLE
+if lang.lower() == "pt":
+    audio_sample_file = fr"{path}\Jose-EN3.wav"  
+else:
+    audio_sample_file = fr"{path}\Jose-EN.wav"
+
+# TTS r"D:\Videos\Clone\Jose-PT.wav"
+if exists(audio_sample_file):
+    tts.tts_to_file(
+        text = Sample,
+        speaker_wav = audio_sample_file,
+        language = lang.lower(),
+        file_path = fr"{path}\output4.wav"
+    )
+else:
+    print("File doesn't exist")    
 
 # TIME FINAL
 end_time = default_timer()
