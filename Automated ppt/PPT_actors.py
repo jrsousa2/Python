@@ -1,5 +1,5 @@
-# THIS WILL CREATE A POWERPOINT AUTOMATICALLY WITH CIRCA 200 SLIDES
-# EACH SLIDE CONTAINS A PICTURE OF ONE OF THE MOST ICONIC BRAZILIAN ACTRESSES
+# THIS CREATES A POWERPOINT AUTOMATICALLY WITH CIRCA 200 SLIDES
+# EACH SLIDE CONTAINS A PICTURE OF ONE OF THE SELECTED BRAZILIAN ACTRESSES
 # ALONG WITH A NEATLY FORMATTED TABLE OF ALL THE NOVELAS THEY WORKED IN (PLUS RELEASE YEAR OF EACH)
 # THE IMAGES WERE SELECTED AND DOWNLOADED MANUALLY BUT TO AUTOMATE THE PPT THE IMAGE PATHS
 # WHERE AUTOMATICALLY DETECTED BASED ON THE ACTOR'S NAME AND SAVED TO AN EXCEL FILE 
@@ -8,7 +8,7 @@
 # THE PYTHON CODE READS WIKIPEDIA URL'S FROM AN EXCEL, LOADS THE PAGES AND GRABS THE NOVELA TITLES, 
 # THE RELEASE YEAR AND THE ENTIRE CAST NAMES
 # THAT CODE IS IN FOLDER NOVELAS
-# LONG PROCESS BUT THE END RESULT GOT BEAUTIFUL AND PAID OFF
+# LONG PROCESS BUT THE END RESULT WAS BEAUTIFUL AND PAID OFF
 # A NICE VIDEO WITH SOUNDTRACK UPLOADED TO MY YOUTUBE CHANNEL
 
 from pptx import Presentation
@@ -18,6 +18,9 @@ from pptx.dml.color import RGBColor
 #from pptx.util import PP_ALIGN  # Import this for text alignment
 from pptx.enum.text import PP_ALIGN
 from re import sub
+
+import sys
+sys.path.insert(0, "D:\\Python\\Modules")
 
 import Excel 
 # from Images import Wid # type: ignore
@@ -29,6 +32,10 @@ pd.options.mode.chained_assignment = None
 
 # Create a new PowerPoint presentation
 presentation = Presentation()
+
+# files_path = r"D:\Videos\Atrizes BR"
+files_path = r"D:\Videos\Atrizes BR"
+input_xls = "Atrizes.xlsx"
 
 # RETURNS THE LIST OF NOVELAS FROM A GIVEN ACTOR
 def read_novelas(df, atriz):
@@ -137,10 +144,10 @@ def add_slide(atriz, img_path, novelas):
 # MAIN CODE
 def Runs_cmd(PL_name=None,PL_nbr=None):
     # Load the Excel file into a DataFrame
-    df = pd.read_excel("D:\\Videos\\Atrizes BR\\Atrizes.xlsx", sheet_name="Main")
+    df = pd.read_excel(fr"{files_path}\{input_xls}", sheet_name="Main")
 
     # OPENS EXCEL FILE
-    Excel_file = "D:\\Videos\\Atrizes BR\\Atrizes.xlsx"
+    Excel_file = fr"{files_path}\{input_xls}"
     excelf = Excel.open_excel(Excel_file,"Final")
     worksheet = excelf["sheet"]
     headers = excelf["headers"]
@@ -166,7 +173,7 @@ def Runs_cmd(PL_name=None,PL_nbr=None):
              slides = slides + 1
              #if next_row % 1==0:
                 # Save the presentation
-    presentation.save("D:\\Videos\\Atrizes BR\\New.pptx")
+    presentation.save(fr"{files_path}\New.pptx")
 
 # CALLS FUNC
 Runs_cmd()

@@ -45,8 +45,6 @@ REM Pause
 set Inp_Pause=%~8
 REM FRAME Renaming
 set inp_rename=%~9
-REM CALL THE PGM
-set call_pgm="%~dp0%~nx0"
 REM Number of frames to process
 shift
 set Req_frames=%~9
@@ -55,10 +53,36 @@ REM SET THE BASE DIRECTORY HERE AND THE REST IS MOSTLY AUTOMATICALLY SET
 set "Base_Dir=%CD%"
 
 REM SETS THE INPUT SUB-DIRECTORY
-if "%Input_subdir%"=="" (
-    set "Input_subdir=Input"
-    echo Input folder not provided, using "Input"!
-)    
+REM  if "%Input_subdir%"=="" (
+REM      set "Input_subdir=Input"
+REM      echo Input folder not provided, using "Input"!
+REM  )    
+
+REM #########################################################################
+REM SET THE CHOSEN MODEL
+
+REM ASSUME CODE CAN RUN
+set "Run_code=1"
+
+REM Use if/else to assign the corresponding value to Model
+set "Valid_model=1"
+if /I "%Sel_model%"=="Proteus" (
+    REM nothing
+) else if /I "%Sel_model%"=="Iris" (
+    REM nothing
+) else if /I "%Sel_model%"=="Nyx" (
+    REM nothing
+) else if /I "%Sel_model%"=="Artemis" (
+    REM nothing
+) else if /I "%Sel_model%"=="Gaia" (
+    REM nothing
+) else if /I "%Sel_model%"=="Theia" (
+    REM nothing
+) else (
+    echo Invalid model selected.
+    set "Valid_model=0"
+    set "Run_code=0"
+)
 
 REM SET INPUT AND OUTPUT DIRECTORIES
 set Input_dir=%Base_Dir%\%Input_subdir%
@@ -67,9 +91,10 @@ REM ASSUME THE INPUT DIR EXISTS
 set "Dir_Exists=1"
 if not exist "%Input_Dir%\" (
    set "Dir_Exists=0"
+   set "Run_code=0"
 )
 
-if "%Dir_Exists%"=="0" (
+if "%Run_code%"=="0" (
     echo Input folder doesn't exist! 
     echo Usage: Call_AI PMT1 PMT2 PMT3 PMT4 PMT5 PMT6 PMT7 PMT8 PMT9 PMT10
     echo Example: call_AI Proteus 1 chr-2 15 24 input-3 "" pause N 20
@@ -106,7 +131,7 @@ if "%Scale_factor%"=="" (
 
 REM THE OUTPUT FOLDER IS NAMED AFTER THE CHOSEN MODEL
 REM AT THE FIRST CALL, "" INDICATES TO CREATE A NEW OUTPUT FOLDER
-if "%Dir_Exists%"=="1" (
+if "%Run_code%"=="1" (
     if "%output_dir%"=="" (
         set "output_dir=%Base_Dir%\Output_%Sel_model%"
 
@@ -379,18 +404,11 @@ REM GAIA: Upscale HQ: If your goal is to upscale high-quality footage to HD or 4
 REM preserving details, Gaia is a suitable choice. 
 set Gaia="%Inter_model_res%tvai_up=model=ghq-5%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
-
-
-REM #########################################################################
-REM SET THE CHOSEN MODEL
-
-
 REM Use if/else to assign the corresponding value to Model
 if /I "%Sel_model%"=="Proteus" (
     set Model=%Proteus%
 ) else if /I "%Sel_model%"=="Iris" (
     set Model=%Iris%
-    set rdt=0.0
 ) else if /I "%Sel_model%"=="Nyx" (
     set Model=%Nyx%
 ) else if /I "%Sel_model%"=="Artemis" (
@@ -407,20 +425,19 @@ REM #########################################################################
 REM DISPLAYS INPUT/OUTPUT
 
 echo.
-echo PMT 1: ^(Model=%Sel_Model%^) was: %1
-echo PMT 2: ^(Scaling=%Scale_factor%^) was: %2 
-echo PMT 3: ^(Interpolation=%Inter_model%^) was: %3 
-echo PMT 4: ^(Orig FPS=%orig_FPS%^) was: %4 
-echo PMT 5: ^(Target FPS=%target_FPS%^) was: %5
-echo PMT 6: ^(Input Subfolder=%Input_subdir%^) was: %6
-echo PMT 6: ^(Output Folder=%output_dir%^) was: %7
-echo PMT 8: ^(Pause=%Inp_pause%^) was: %8
-echo PMT 9: ^(Renaming=%inp_rename%^) was: %9
-echo PMT 10: ^(Process=%Req_frames%^) was: %10
+echo PMT 1: Model=%Sel_Model%
+echo PMT 2: Scaling=%Scale_factor%
+echo PMT 3: Interpolation=%Inter_model% 
+echo PMT 4: Orig FPS=%orig_FPS%
+echo PMT 5: Target FPS=%target_FPS%
+echo PMT 6: Input Subfolder=%Input_subdir%
+echo PMT 6: Output Folder=%output_dir%
+echo PMT 8: Pause=%Inp_pause%
+echo PMT 9: Renaming=%inp_rename%
+echo PMT 10: Process=%Req_frames%
 
 echo.
 echo INPUT FOLDER is "%Input_dir%"
-echo Pgm call: %call_pgm%
 echo.
 
 echo Scale_factor=%Scale_factor%
@@ -538,6 +555,13 @@ REM CHECK IF THE VARIABLES ARE RIGHT
 if /I "%inp_pause%"=="pause" (
     pause
 ) 
+
+REM IF NOT TO RUN CODE
+REM FORCE VALUES THAT WILL NOT MEET CRITERIA
+if %Run_code%=="0" (
+    set Max_frames=0
+    set next_out_frame_to_do=1
+)
 
 REM CHECK IF THE CODE NEEDS TO RUN
 if %next_out_frame_to_do% lss %Max_frames% (

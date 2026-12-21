@@ -53,7 +53,7 @@ else:
 # TTS
 tts.tts_to_file(
     text = Sample,
-    speaker_wav = r"F:\TTS\Jose-PT.wav" if lang == "pt" else r"F:\TTS\Jose-EN.wav",
+    speaker_wav = r"D:\Videos\Transcribe\Jose-PT.wav" if lang == "pt" else r"D:\Transcribe\Jose-EN.wav",
     language = lang,
     file_path = r"F:\TTS\output3.wav"
 )
