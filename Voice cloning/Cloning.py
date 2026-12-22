@@ -55,9 +55,9 @@ else:
 path = r"D:\Videos\Clone"
 # SELECTION OF THE AUDIO SAMPLE
 if lang.lower() == "pt":
-    audio_sample_file = fr"{path}\Jose-EN3.wav"  
+    audio_sample_file = fr"{path}\Jose-PT.wav"  
 else:
-    audio_sample_file = fr"{path}\Jose-EN.wav"
+    audio_sample_file = fr"{path}\Jose-EN3.wav"
 
 # TTS r"D:\Videos\Clone\Jose-PT.wav"
 if exists(audio_sample_file):
@@ -65,7 +65,7 @@ if exists(audio_sample_file):
         text = Sample,
         speaker_wav = audio_sample_file,
         language = lang.lower(),
-        file_path = fr"{path}\output4.wav"
+        file_path = fr"{path}\output5-{lang}.wav"
     )
 else:
     print("File doesn't exist")    
@@ -77,5 +77,5 @@ print("\nStart time:", start_time_act)
 print("\nEnd time:",end_time_act)
 
 elapsed_time = end_time - start_time
-print("\nElapsed time:",elapsed_time,"\n")
+print(f"\nElapsed time: {elapsed_time/60:.2f}\n")
 
