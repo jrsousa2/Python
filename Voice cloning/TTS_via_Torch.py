@@ -111,4 +111,4 @@ print("\nStart time:", start_time_act)
 print("\nEnd time:",end_time_act)
 
 elapsed_time = end_time - start_time
-print(f"\nElapsed time: {elapsed_time/60:.2f}\n")
+print(f"\nElapsed time: {elapsed_time/60:.2f} minutes")
