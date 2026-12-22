@@ -122,7 +122,7 @@ def add_slide(Field, Desc, img_path, audio_path):
 # MAIN CODE
 def Runs_cmd(PL_name=None,PL_nbr=None):
     # Load the Excel file into a DataFrame
-    df = pd.read_excel(fr"{files_path}\{input_xls}", sheet_name="Main")
+    # df = pd.read_excel(fr"{files_path}\{input_xls}", sheet_name="Main")
 
     # OPENS EXCEL FILE
     Excel_file = fr"{files_path}\{input_xls}"
@@ -139,14 +139,14 @@ def Runs_cmd(PL_name=None,PL_nbr=None):
     
     next_row = 1
     slides = 0
-    while next_row+1 <= rows+1: # and slides<=14
+    while next_row+1 <= rows+1: 
           next_row = next_row+1
           Field_value = worksheet.cell(row=next_row, column=Field).value
           Desc_value = worksheet.cell(row=next_row, column=Desc_col).value
           File_value = worksheet.cell(row=next_row, column=Img_col).value
           if Field_value:
             Img_value_full = fr"{files_path}\Images\{File_value}.jpg"
-            audio_value_full = fr"{files_path}\audio\{File_value}.jpg"
+            audio_value_full = fr"{files_path}\Wav\{File_value}.wav"
             print("Creating slide",next_row-1,"of",rows,":", Field_value)
             add_slide(Field_value, Desc_value, Img_value_full, audio_value_full)
             slides = slides + 1

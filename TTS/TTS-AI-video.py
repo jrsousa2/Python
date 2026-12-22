@@ -52,9 +52,9 @@ async def Creates_audio():
           name_value = worksheet.cell(row=next_row, column=name_col).value
           full_path = fr"{files_path}\Audio\{name_value}.mp3"
           if Text_value and not exists(full_path):
+             await asyncio.sleep(20)
              print("Working on audio",next_row-1)
              await main(full_path, Text_value, "EN")
-             await asyncio.sleep(20)
              
 # CALLS FUNC
 asyncio.run(Creates_audio())
