@@ -93,8 +93,8 @@ def add_slide(Field, Desc, img_path, audio_path):
     paragraph.text = Desc
 
     run = paragraph.runs[0]
-    run.font.size = Pt(11)
-    run.font.name = "Courier New"
+    run.font.size = Pt(12)
+    run.font.name = "Castellar" # "Courier New"
     run.font.color.rgb = RGBColor(0, 0, 0)
     run.font.bold = True
 
@@ -116,7 +116,20 @@ def add_slide(Field, Desc, img_path, audio_path):
     set_audio_autoplay(slide, audio_shape)
 
     # Set slide duration equal to audio duration
-    set_slide_duration(slide, audio_duration)
+    set_slide_duration(slide, audio_duration + 1.5)
+
+    # Add background wallpaper
+    bg = slide.shapes.add_picture(
+        fr"{files_path}\WP2.png",
+        0, 0,
+        width=Inches(10),
+        height=Inches(5.625)
+    )
+
+    # Move wallpaper behind all other slide elements
+    spTree = slide.shapes._spTree
+    spTree.remove(bg._element)
+    spTree.insert(2, bg._element)
     
 
 # MAIN CODE
