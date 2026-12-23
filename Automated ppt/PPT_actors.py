@@ -142,7 +142,7 @@ def add_slide(atriz, img_path, novelas):
     
 
 # MAIN CODE
-def Runs_cmd(PL_name=None,PL_nbr=None):
+def Runs_cmd():
     # Load the Excel file into a DataFrame
     df = pd.read_excel(fr"{files_path}\{input_xls}", sheet_name="Main")
 

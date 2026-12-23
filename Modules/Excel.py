@@ -3,7 +3,7 @@ from os.path import exists, isfile
 
 # OPENS AN EXCEL FILE AND SPECIFIED SHEET
 # LAYOUT ARE THE COLS OF THE FILE
-def open_excel(Arq,Sheet, data_only_pmt=True):
+def open_excel(Arq, Sheet, data_only_pmt=True):
     dict = {}
     dict["file"] = None
     dict["sheet"] = None
@@ -21,7 +21,8 @@ def open_excel(Arq,Sheet, data_only_pmt=True):
             dict["sheet"] = None 
         else:
             dict["file"] = workbook
-            worksheet = workbook.active
+            # worksheet = workbook.active
+            workbook.active = workbook.index(workbook[Sheet])
             dict["sheet"] = worksheet
             headers = []
             for cell in worksheet[1]:
@@ -60,10 +61,17 @@ def read_from_excel(worksheet,nrow,col_number):
 
 # WRITES TO OPEN EXCEL FILE
 def write_to_excel(worksheet,nrow,headers,col_name,value_to_write):
-    col = headers.index(col_name)
+    col = headers.index(col_name)+1
     worksheet.cell(row=nrow, column=col, value=value_to_write)
     nrow = nrow+1
     return nrow
+
+# SAVES OPEN EXCEL FILE
+def save_excel(workbook, Arq):
+    try:
+        workbook.save(Arq)
+    except:
+        print("Error saving Excel file!")
 
 # FIRST EMPTY ROW IN THE FILE
 def empty_row(worksheet):
