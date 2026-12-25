@@ -270,6 +270,10 @@ REM Scope: global frame blending, not just micro-texture.
 REM Always optional - you choose how much original image you want to "retain."
 REM PMT IS CALLED BLEND IN THE FILTER
 REM RANGE: 0.0 TO 1.0
+REM - 0.3 — stronger AI enhancement, less original detail retained.
+REM - 0.4 — good balance; your current setting is reasonable.
+REM - 0.5 — more natural, less aggressive enhancement.
+REM - 0.6–0.7 — increasingly close to the original, with weaker enhancement.
 set rec_orig_detail=0.4
 
 REM estimate controls motion/temporal analysis depth
@@ -460,8 +464,8 @@ echo.
 
 REM Display the IRIS input quality
 if /I "%Sel_model%"=="Iris" (
-echo IRIS Input quality is: %Input_quality%
-echo.
+   echo IRIS Input quality is: %Input_quality%
+   echo.
 )
 
 echo Recover detail=%rdt%
@@ -556,9 +560,11 @@ echo ffmpeg -hide_banner -hwaccel_device 0 -framerate "%orig_FPS%" -start_number
 echo.
 
 REM CHECK IF THE VARIABLES ARE RIGHT
-if /I "%inp_pause%"=="pause" (
-    pause
-) 
+if "%Frames_left_to_do%" neq "0" (
+   if /I "%inp_pause%"=="pause" (
+          pause
+   ) 
+)
 
 REM IF NOT TO RUN CODE
 REM FORCE VALUES THAT WILL NOT MEET CRITERIA
