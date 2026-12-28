@@ -4,8 +4,8 @@ import os
 from pathlib import Path
 
 # FOLDERS
-Input_Dir = r"D:\Videos\Xuxa_cut_P2\Input"
-Output_Dir = r"D:\Videos\Xuxa_cut_P2\HQ-out"
+Input_Dir = r"D:\Videos\Xuxa_P3\Input"
+Output_Dir = r"D:\Videos\Xuxa_P3\HQ-out"
 
 # PARAMETERS: [Chroma_Phase, Chroma_Saturation, Chroma_Offset_I, Chroma_Offset_Q]
 Chroma_Params = [50, 1.1, 0, 0.05]

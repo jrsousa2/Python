@@ -282,7 +282,7 @@ REM VALUES=1 (fastest) To 8 (slowest) (Default=0)
 set estimate=0
 
 REM VRAM USE AS A PERC OF GPU VRAM
-set vram=0.6
+set vram=0.9
 
 REM INSTANCES (DEFAULT IS 1)
 set instances=1
