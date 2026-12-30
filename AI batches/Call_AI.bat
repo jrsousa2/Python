@@ -2,9 +2,17 @@
 REM THIS CODE WAS CREATED BY JOSE R. SOUSA
 REM SEVEN INPUT PARAMETERS NEED TO BE PASSED TO THE CODE AT CALL TIME
 REM 6TH PMT (Y) IS ONLY USED TO RENAME FILES IN THE INPUT FOLDER SO THEY ARE LIKE: FRAME_0001-FRAME_N
-REM E.G.: call_AI Proteus 1 chr-2 15 24 input-3 "" pause N 20
+REM E.G.: call_AI Iris 1 chr-2 15 24 Input "" pause N "" 0.6 1
 REM "" IN THE OUTPUT FOLDER SAYS TO CREATE A NEW OUTPUT FOLDER AT THE FIRST RUN
 REM TO IGNORE A PMT, USE "" FOR IT
+
+REM PROTEUS: GENERAL ENHANCEMENT FOR MOST VIDEOS. IT HAS THE PMT RDT IF INTERPOLATION
+REM IRIS: SPECIAL ENHANCEMENT FOR FACES. REM Iris doesn't have pmt: rdt=%rdt% 
+REM NYX: DEDICATED DENOISING
+REM ARTEMIS: DENOISE AND SHARPEN
+REM THEIA: HIGH FIDELITY AND DETAIL ENHANCEMENT
+REM GAIA: Upscale HQ: If your goal is to upscale high-quality footage to HD or 4K resolutions while 
+REM preserving details, Gaia is a suitable choice. 
 
 REM PMT 1) THE ENHANCE MODEL (Proteus / Iris / Nyx / Artemis / Theia / Gaia for HQ footage)
 REM PMT 2) THE SCALING FACTOR (1, 2, 4). FOR 0, CHANGE MANUALLY.
@@ -14,8 +22,11 @@ REM PMT 5) THE TARGET FPS
 REM PMT 6) THE INPUT FOLDER.
 REM PMT 7) THE OUT FOLDER/FLAG
 REM PMT 8) PAUSE TO CHECK THE PMT VALUES (Pause).
-REM PMT 9) Y TO RENAME FRAMES
-REM PMT 10) THE NUMBER OF FRAMES TO PROCESS
+REM PMT 9) THE NUMBER OF FRAMES TO PROCESS
+REM PMT 10) THE ASSIGNED VRAM
+REM PMT 11) SLOW MOTION FACTOR 
+REM PMT 12) RECOVER ORIGINAL DETAIL/BLEND 
+REM PMT 13) RECOVER ORIGINAL DETAIL/BLEND 
 
 REM IT SEEMS THAT FILTER NEEDS AT LEAST 4 IMAGES TO PROCESS OR IT WON'T DO IT.
 setlocal enabledelayedexpansion
@@ -43,20 +54,73 @@ REM Output Folder
 set Output_dir=%~7
 REM Pause
 set Inp_Pause=%~8
-REM FRAME Renaming
-set inp_rename=%~9
 REM Number of frames to process
-shift
 set Req_frames=%~9
+REM ASSIGNED VRAM
+shift
+set VRAM=%~9
+REM SLOW MOTION
+shift
+set Slowmo=%~9
+REM RECOVER ORIGINAL DETAIL/BLEND
+shift
+set Rec_orig_detail=%~9
+REM NOISE
+shift
+set Noise=%~9
+REM DETAILs
+shift
+set Details=%~9
 
 REM SET THE BASE DIRECTORY HERE AND THE REST IS MOSTLY AUTOMATICALLY SET
 set "Base_Dir=%CD%"
 
-REM SETS THE INPUT SUB-DIRECTORY
-REM  if "%Input_subdir%"=="" (
-REM      set "Input_subdir=Input"
-REM      echo Input folder not provided, using "Input"!
-REM  )    
+REM RECOVER ORIGINAL DETAIL / BLEND 
+REM IN MODELS: PROTEUS/IRIS/NYX/ARTEMIS
+REM NOT IN: GAIA / THEIA (NOT IN RHEA EITHER, BUT RHEA IS UNUSABLE ANYWAY)
+REM Purpose: mixes a fraction of the original unprocessed frame back into the enhanced output.
+REM Effect: prevents over-sharpening or "hallucination" by the AI; preserves naturalness and prevents artifacts.
+REM Scope: global frame blending, not just micro-texture.
+REM Always optional - you choose how much original image you want to "retain."
+REM PMT IS CALLED BLEND IN THE FILTER
+REM RANGE: 0.0 TO 1.0
+REM - 0.3 — stronger AI enhancement, less original detail retained.
+REM - 0.4 — good balance; your current setting is reasonable.
+REM - 0.5 — more natural, less aggressive enhancement.
+REM - 0.6–0.7 — increasingly close to the original, with weaker enhancement.
+if "%Rec_orig_detail%"=="" (
+    set rec_orig_detail=0.4
+)
+
+REM 0=no denoise, 0.1 to 1 (higher=remove more noise)
+if "%Noise%"=="" (
+    set noise=0
+)
+
+REM Sharpen/enhance details: 0.1 to 1 (0=no sharpening)
+REM Purpose: tells the AI to try to add or enhance fine textures and micro-details in the frame
+REM that may have been lost due to compression, blur, or denoising.
+REM Effect: makes edges sharper, surfaces more detailed.
+REM Scope: mostly local detail, often affects textures in foliage, hair, fabric, etc.
+REM Range: 0.0 TO 1.0
+REM Default / safe: 0.3 – 0.4
+REM Adds visible detail without making textures harsh or unnatural
+REM Stronger: 0.5 – 0.6
+REM For softer or compressed footage, but can look "crispy" if too high
+if "%Details%"=="" (
+    set details=0.3
+)
+
+REM Optional slight blur before processing (0=no pre-blur)
+set preblur=0
+
+REM Recover Detail (rdt)
+REM USED IN INTERPOLATION
+REM Stands for Replace Duplicate Threshold.
+REM It controls how sensitive Topaz is when identifying duplicate or nearly identical frames:
+REM -Higher sensitivity: more similar frames may be replaced with interpolated frames.
+REM -Lower sensitivity: fewer frames are treated as duplicates.
+set Rdt=0.1
 
 REM #########################################################################
 REM SET THE CHOSEN MODEL
@@ -96,8 +160,8 @@ if not exist "%Input_Dir%\" (
 
 if "%Run_code%"=="0" (
     echo Input folder doesn't exist! 
-    echo Usage: Call_AI PMT1 PMT2 PMT3 PMT4 PMT5 PMT6 PMT7 PMT8 PMT9 PMT10
-    echo Example: call_AI Proteus 1 chr-2 15 24 input-3 "" pause N 20
+    echo Usage: Call_AI PMT1-PMT15
+    echo Example: call_AI Iris 1 chr-2 15 24 Input "" pause "" 0.6 1 0.4 0 0.3
     echo PMT 1: THE ENHANCE MODEL ^(Proteus / Iris / Nyx / Artemis / Theia / Gaia^)
     echo PMT 2: THE SCALING FACTOR ^(0, 1, 2, 4^): 0-MANUALLY
     echo PMT 3: THE INTERPOLATION MODEL ^(apo-8 / chr-2^):
@@ -106,8 +170,12 @@ if "%Run_code%"=="0" (
     echo PMT 6: THE INPUT FOLDER.
     echo PMT 7: THE OUTPUT FOLDER ^(LEAVE BLANK^)
     echo PMT 8: PAUSE TO CHECK THE PMT VALUES ^(Pause^):
-    echo PMT 9: Y TO RENAME FRAMES
-    echo PMT 10: THE NUMBER OF FRAMES TO PROCESS
+    echo PMT 9: THE NUMBER OF FRAMES TO PROCESS
+    echo PMT 10: THE VRAM
+    echo PMT 11: SLOW MOTION FACTOR
+    echo PMT 12: RECOVER ORIGINAL DETAIL/BLEND ^(Default=0.4^)
+    echo PMT 13: NOISE ^(Default=0^)
+    echo PMT 14: DETAILS ^(SHARPENING AND AI-ADDED DETAILS^) ^(Default=0.3^)
     exit /b 1
 )
 
@@ -119,6 +187,27 @@ if "%Sel_model%"=="" (
     set "Sel_model=Proteus"
 )
 
+REM VRAM USE AS A PERC OF GPU VRAM
+if "%VRAM%"=="" (
+    set VRAM=0.6
+)
+
+REM SLOWMO FACTOR
+if "%Slowmo%"=="" (
+    set Slowmo=1
+)
+
+REM DON'T FORGET TO SET THE INPUT/OUTPUT IMAGE TYPE
+set Ext=png
+
+REM estimate controls motion/temporal analysis depth
+REM It's very expensive computationally
+REM VALUES=1 (fastest) To 8 (slowest) (Default=0)
+set estimate=0
+
+REM INSTANCES (DEFAULT IS 1)
+set instances=1
+
 REM SCALING PARAMETER (MAY BE RESET AUTOMATICALLY)
 REM scale=0:w=960:h=720 → Estimates AI scaling factor to reach the required dimensions.
 REM scale=1 → forces 1× processing (no AI upscaling).
@@ -127,6 +216,69 @@ REM scale=4 → forces 4× AI upscaling.
 REM IF SCALE PMT IS NOT PASSED, ASSUMES 1 (NO UPSCALING)
 if "%Scale_factor%"=="" (
     set "Scale_factor=1"
+)
+
+REM LOGIC TO CHECK IF THE FRAMES ARE IN ORDER
+REM THAT IS DONE BY SUBTRACTING THE NUMBER OF THE LAST FROM THE FIRST
+REM IF IT MATCHES THE COUNT IT'S IN THE RIGHT ORDER
+set Inp_rename=N
+if "%output_dir%"=="" (
+    REM COUNT FRAMES
+    set "total_inp_frames=0"
+
+    for /f "delims=" %%F in ('dir /b /a-d /on "%input_dir%\frame_*.%Ext%" 2^>nul') do (
+        set /a total_inp_frames+=1
+    )
+
+    REM Get first and last input frame filenames
+    set "first_inp_frame="
+    set "last_inp_frame="
+
+    for /f "delims=" %%F in ('dir /b /a-d /on "%input_dir%\frame_*.%Ext%" 2^>nul') do (
+        if not defined first_inp_frame set "first_inp_frame=%%~nF"
+        set "last_inp_frame=%%~nF"
+    )
+
+    set "first_frame_num=!first_inp_frame:frame_=!"
+    set "last_frame_num=!last_inp_frame:frame_=!"
+
+    REM CONVERTS TO DECIMAL
+    set /a first_frame_num=1!first_frame_num!-10000
+    set /a last_frame_num=1!last_frame_num!-10000
+
+    REM GETS THE DIFFERENCE BT FIRST AND LAST FRAME
+    set /a frame_diff=last_frame_num-first_frame_num+1
+
+    echo Total input frames: !total_inp_frames! ^(First: !first_inp_frame! -- Last: !last_inp_frame!^)
+    echo.
+
+    REM CHECK IF DIFFERENT
+    if !first_frame_num! neq 1 (
+        set Inp_rename=Y
+    )    
+
+    if !last_frame_num! neq !total_inp_frames! (
+        set Inp_rename=Y
+    )    
+)
+
+REM RENAMES THE FILES IN THE SEQUENCE 1 TO N IF 6TH PMT=Y
+if /I "%Inp_rename%"=="Y" (
+    echo Renaming frames in %Input_dir%
+    set "Folder=%Input_dir%"
+    set /a n=0
+
+    for /f "delims=" %%F in ('dir /b /a-d /on "!Folder!\*.%Ext%"') do (
+        set /a n+=1
+        set "num=0000!n!"
+        set "num=!num:~-4!"
+        ren "!Folder!\%%F" "temp_!num!.%Ext%"
+    )
+
+    for /f "delims=" %%F in ('dir /b /a-d /on "!Folder!\temp_*.%Ext%"') do (
+        set "name=%%~nF"
+        ren "!Folder!\%%F" "frame_!name:~5!.%Ext%"
+    )
 )
 
 REM THE OUTPUT FOLDER IS NAMED AFTER THE CHOSEN MODEL
@@ -144,28 +296,6 @@ if "%Run_code%"=="1" (
         )
     ) else (
         echo Not the first call, using the existing output folder!
-    )
-)
-
-REM DON'T FORGET TO SET THE INPUT/OUTPUT IMAGE TYPE
-set Ext=png
-
-REM RENAMES THE FILES IN THE SEQUENCE 1 TO N IF 6TH PMT=Y
-if /I "%inp_rename%"=="Y" (
-    echo Renaming frames in %Input_dir%
-    set "Folder=%Input_dir%"
-    set /a n=0
-
-    for /f "delims=" %%F in ('dir /b /a-d /on "!Folder!\*.%Ext%"') do (
-        set /a n+=1
-        set "num=0000!n!"
-        set "num=!num:~-4!"
-        ren "!Folder!\%%F" "temp_!num!.%Ext%"
-    )
-
-    for /f "delims=" %%F in ('dir /b /a-d /on "!Folder!\temp_*.%Ext%"') do (
-        set "name=%%~nF"
-        ren "!Folder!\%%F" "frame_!name:~5!.%Ext%"
     )
 )
 
@@ -235,58 +365,6 @@ if /I "%inter_model%"=="apo-8" (
    set Input_quality=high
 )
 
-REM 0=no denoise, 0.1 to 1 (higher=remove more noise)
-set noise=0
-
-REM Sharpen/enhance details: 0.1 to 1 (0=no sharpening)
-REM Purpose: tells the AI to try to add or enhance fine textures and micro-details in the frame
-REM that may have been lost due to compression, blur, or denoising.
-REM Effect: makes edges sharper, surfaces more detailed.
-REM Scope: mostly local detail, often affects textures in foliage, hair, fabric, etc.
-REM Range: 0.0 TO 1.0
-REM Default / safe: 0.3 – 0.4
-REM Adds visible detail without making textures harsh or unnatural
-REM Stronger: 0.5 – 0.6
-REM For softer or compressed footage, but can look "crispy" if too high
-set details=0
-
-REM Optional slight blur before processing (0=no pre-blur)
-set preblur=0
-
-REM Recover Detail (rdt)
-REM USED IN INTERPOLATION
-REM Stands for Replace Duplicate Threshold.
-REM It controls how sensitive Topaz is when identifying duplicate or nearly identical frames:
-REM -Higher sensitivity: more similar frames may be replaced with interpolated frames.
-REM -Lower sensitivity: fewer frames are treated as duplicates.
-set rdt=0.1
-
-REM RECOVER ORIGINAL DETAIL / BLEND 
-REM IN MODELS: PROTEUS/IRIS/NYX/ARTEMIS
-REM NOT IN: GAIA / THEIA (NOT IN RHEA EITHER, BUT RHEA IS UNUSABLE ANYWAY)
-REM Purpose: mixes a fraction of the original unprocessed frame back into the enhanced output.
-REM Effect: prevents over-sharpening or "hallucination" by the AI; preserves naturalness and prevents artifacts.
-REM Scope: global frame blending, not just micro-texture.
-REM Always optional - you choose how much original image you want to "retain."
-REM PMT IS CALLED BLEND IN THE FILTER
-REM RANGE: 0.0 TO 1.0
-REM - 0.3 — stronger AI enhancement, less original detail retained.
-REM - 0.4 — good balance; your current setting is reasonable.
-REM - 0.5 — more natural, less aggressive enhancement.
-REM - 0.6–0.7 — increasingly close to the original, with weaker enhancement.
-set rec_orig_detail=0.4
-
-REM estimate controls motion/temporal analysis depth
-REM It's very expensive computationally
-REM VALUES=1 (fastest) To 8 (slowest) (Default=0)
-set estimate=0
-
-REM VRAM USE AS A PERC OF GPU VRAM
-set vram=0.9
-
-REM INSTANCES (DEFAULT IS 1)
-set instances=1
-
 REM #########################################################################
 REM #########################################################################
 REM NO PMTS BELOW
@@ -346,8 +424,6 @@ if "%Scale_factor%" neq "1" (
 
 ) else (
     REM IF NOT RE-SCALING THEN VARIABLE IS BLANK
-    echo.
-    echo Not re-scaling video
     set Re_scale=
 )
 
@@ -369,10 +445,29 @@ REM ############################################################################
 
 REM DEFINE THE 6 MODELS
 REM IMO, THE HIGH QUALITY MODEL IS 3 ACTUALLY, NOT 2
-if /I "%Input_quality%"=="low" (
- set Iris_model=iris-2
+
+
+REM Use if/else to assign the corresponding value to Model
+if /I "%Sel_model%"=="Proteus" (
+    set tvai_model=prob-4
+) else if /I "%Sel_model%"=="Iris" (
+    if /I "%Input_quality%"=="low" (
+        set tvai_model=iris-2
+        ) else (
+        set tvai_model=iris-3
+        )
+    set Model=%Iris%
+) else if /I "%Sel_model%"=="Nyx" (
+    set tvai_model=nyx-3
+) else if /I "%Sel_model%"=="Artemis" (
+    set tvai_model=ahq-12
+) else if /I "%Sel_model%"=="Theia" (
+    set tvai_model=thf-4
+) else if /I "%Sel_model%"=="Gaia" (
+    set tvai_model=ghq-5    
 ) else (
- set Iris_model=iris-3
+    echo Invalid model selected!
+    pause
 )
 
 REM CHECK IF INTERPOLATION MODEL IS CORRECT
@@ -386,73 +481,43 @@ if /I "%Inter_model%"=="chr-2" (
 
 REM INTERPOLATION
 if "%Inter_model_match%"=="1" (
- set "Inter_model_res=tvai_fi=model=%Inter_model%:slowmo=1:rdt=%rdt%:fps=%target_FPS%:device=0:vram=%vram%:instances=%instances%,"
+ set "Inter_model_res=tvai_fi=model=%Inter_model%:slowmo=%Slowmo%:rdt=%rdt%:fps=%target_FPS%:device=0:vram=%vram%:instances=%instances%,"
 ) else (
  set "Inter_model_res="
 )
 
 REM PROTEUS: GENERAL ENHANCEMENT FOR MOST VIDEOS 
-REM IT HAS THE PMT RDT IF INTERPOLATION
-set Proteus="%Inter_model_res%tvai_up=model=prob-4%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
-
 REM IRIS: SPECIAL ENHANCEMENT FOR FACES 
-REM Iris doesn't have pmt: rdt=%rdt% 
-set Iris="%Inter_model_res%tvai_up=model=%Iris_model%%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
-
-REM NYX: DEDICATED DENOISING
-set Nyx="%Inter_model_res%tvai_up=model=nyx-3%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
-
-REM ARTEMIS: DENOISE AND SHARPEN
-set Artemis="%Inter_model_res%tvai_up=model=ahq-12%Scale_pmt%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
-
+REM NYX: DEDICATED DENOISING (SEEMS TO NOT HAVE BLEND PMT)
+REM ARTEMIS: DENOISE AND SHARPEN (SEEMS TO NOT HAVE NOISE AND DETAILS)
 REM THEIA: HIGH FIDELITY AND DETAIL ENHANCEMENT
-set Theia="%Inter_model_res%tvai_up=model=thf-4%Scale_pmt%:noise=%noise%:blur=0:compression=0:device=0:vram=%vram%:instances=%instances%%Re_scale%"
-
 REM GAIA: Upscale HQ: If your goal is to upscale high-quality footage to HD or 4K resolutions while 
 REM preserving details, Gaia is a suitable choice. 
-set Gaia="%Inter_model_res%tvai_up=model=ghq-5%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
-REM Use if/else to assign the corresponding value to Model
-if /I "%Sel_model%"=="Proteus" (
-    set Model=%Proteus%
-) else if /I "%Sel_model%"=="Iris" (
-    set Model=%Iris%
-) else if /I "%Sel_model%"=="Nyx" (
-    set Model=%Nyx%
-) else if /I "%Sel_model%"=="Artemis" (
-    set Model=%Artemis%
-) else if /I "%Sel_model%"=="Gaia" (
-    set Model=%Gaia%
-) else if /I "%Sel_model%"=="Theia" (
-    set Model=%Theia%
-) else (
-    echo Invalid model selected.
-)
+set Model="%Inter_model_res%tvai_up=model=%tvai_model%%Scale_pmt%:preblur=0:noise=%noise%:details=%details%:halo=0:blur=0:compression=0:estimate=%estimate%:blend=%rec_orig_detail%:device=0:vram=%vram%:instances=%instances%%Re_scale%"
 
 REM #########################################################################
 REM DISPLAYS INPUT/OUTPUT
 
 echo.
 echo PMT 1: Model=%Sel_Model%
-echo PMT 2: Scaling=%Scale_factor%
+echo PMT 2: Scale factor=%Scale_factor% ^(Upscale=%Upscale%^)
 echo PMT 3: Interpolation=%Inter_model% 
 echo PMT 4: Orig FPS=%orig_FPS%
 echo PMT 5: Target FPS=%target_FPS%
-echo PMT 6: Input Subfolder=%Input_subdir%
+echo PMT 6: Input Subfolder=%Input_subdir% ^(Parent:%Input_dir%^)
 echo PMT 6: Output Folder=%output_dir%
 echo PMT 8: Pause=%Inp_pause%
-echo PMT 9: Renaming=%inp_rename%
-echo PMT 10: Process=%Req_frames%
+echo PMT 9: Process=%Req_frames%
+echo PMT 10: VRAM=%VRAM%
+echo PMT 11: Slow motion=%Slowmo%
+echo PMT 12: Recover orig detail=%rec_orig_detail%
+echo PMT 13: Noise ^(Increasing levels of noise reduction^)=%Noise%
+echo PMT 14: Details ^(Extra sharpening^)=%Details%
 
 echo.
-echo INPUT FOLDER is "%Input_dir%"
-echo.
-
-echo Scale_factor=%Scale_factor%
-echo Upscale=%Upscale%
-echo Re_scale_YN=%Re_scale_YN%
-echo Re_scale_Padding=%Re_scale_Pad%
-echo Aspect_ratio_change=%Aspect_ratio_change%
+echo Recover detail=%rdt%
+echo Aspect_ratio_change=%Aspect_ratio_change% Re_scale_YN=%Re_scale_YN% Re_scale_Padding=%Re_scale_Pad%
 echo.
 
 REM Display the result
@@ -468,24 +533,8 @@ if /I "%Sel_model%"=="Iris" (
    echo.
 )
 
-echo Recover detail=%rdt%
-echo.
-
-echo Recover Original detail=%rec_orig_detail%
-echo.
-
-echo Noise ^(Increasing levels of noise reduction^)=%noise%
-echo.
-
-echo Details ^(Extra sharpening^)=%details%
-echo.
-
 echo Estimate ^(Lower-^>faster^)=%estimate%
-echo.
-
 echo GPU VRAM percentage=%vram%
-echo.
-
 echo Running instances=%instances%
 echo.
 
@@ -528,9 +577,9 @@ REM IT'S ALWAYS LESS OR EQUAL TO THE TOTAL FRAMES
 if "%Req_frames%" neq "" (
    if "%Req_frames%" lss %total_frames_to_do% (
         set Max_frames=%Req_frames%
-) else (
-        set Max_frames=%total_frames_to_do%
-)
+    ) else (
+            set Max_frames=%total_frames_to_do%
+    )
 ) else (
     set Max_frames=%total_frames_to_do%
 )    
@@ -596,12 +645,13 @@ if %next_out_frame_to_do% lss %Max_frames% (
     REM echo "%Sel_Model%" "%Scale_factor%" "%Input_subdir%" "%Output_dir%" "pause" "N"
 
     rem call_AI AGAIN WITH THE SAME INPUT PMTS AS BEFORE
-    call "call_AI" "%Sel_Model%" "%Scale_factor%" "%Inter_model%" "%orig_FPS%" "%target_FPS%" "%Input_subdir%" "%Output_dir%" "%inp_pause%" "N" "%Req_frames%"
-
+    @REM  set PMT_1="%Sel_Model%" "%Scale_factor%" "%Inter_model%" "%orig_FPS%" "%target_FPS%" "%Input_subdir%" "%Output_dir%"
+    @REM  set PMT_2="%inp_pause%" "N" "%Req_frames%" "%VRAM%" "%SLOWMO%" "%rec_orig_detail%" "%Noise%" "%DETAIL%"
+    @REM  call "call_AI" %PMT_1% %PMT_2%
+    call "call_AI" "%Sel_Model%" "%Scale_factor%" "%Inter_model%" "%orig_FPS%" "%target_FPS%" "%Input_subdir%" "%Output_dir%" "%inp_pause%" "%Req_frames%" "%VRAM%" "%SLOWMO%" "%rec_orig_detail%" "%Noise%" "%DETAIL%"
 ) else (
     D:
     echo THE END!
-    echo.
 )
 
 goto :eof
