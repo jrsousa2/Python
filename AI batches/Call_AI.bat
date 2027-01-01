@@ -288,9 +288,11 @@ if "%Run_code%"=="1" (
         set "output_dir=%Base_Dir%\Output_%Sel_model%"
 
         if exist "%output_dir%\" (
+            echo.
             echo Folder already exists, creating new one!
             call :NewOutputDir
         ) else (
+            echo.
             echo Folder doesn't exist, creating it...
             mkdir "!output_dir!"
         )
@@ -502,11 +504,11 @@ REM DISPLAYS INPUT/OUTPUT
 echo.
 echo PMT 1: Model=%Sel_Model%
 echo PMT 2: Scale factor=%Scale_factor% ^(Upscale=%Upscale%^)
-echo PMT 3: Interpolation=%Inter_model% 
+echo PMT 3: Interpolation=%Inter_model% ^(Detail=%rdt%^)
 echo PMT 4: Orig FPS=%orig_FPS%
 echo PMT 5: Target FPS=%target_FPS%
 echo PMT 6: Input Subfolder=%Input_subdir% ^(Parent:%Input_dir%^)
-echo PMT 6: Output Folder=%output_dir%
+echo PMT 7: Output Folder=%output_dir%
 echo PMT 8: Pause=%Inp_pause%
 echo PMT 9: Process=%Req_frames%
 echo PMT 10: VRAM=%VRAM%
@@ -516,7 +518,6 @@ echo PMT 13: Noise ^(Increasing levels of noise reduction^)=%Noise%
 echo PMT 14: Details ^(Extra sharpening^)=%Details%
 
 echo.
-echo Recover detail=%rdt%
 echo Aspect_ratio_change=%Aspect_ratio_change% Re_scale_YN=%Re_scale_YN% Re_scale_Padding=%Re_scale_Pad%
 echo.
 
@@ -648,7 +649,7 @@ if %next_out_frame_to_do% lss %Max_frames% (
     @REM  set PMT_1="%Sel_Model%" "%Scale_factor%" "%Inter_model%" "%orig_FPS%" "%target_FPS%" "%Input_subdir%" "%Output_dir%"
     @REM  set PMT_2="%inp_pause%" "N" "%Req_frames%" "%VRAM%" "%SLOWMO%" "%rec_orig_detail%" "%Noise%" "%DETAIL%"
     @REM  call "call_AI" %PMT_1% %PMT_2%
-    call "call_AI" "%Sel_Model%" "%Scale_factor%" "%Inter_model%" "%orig_FPS%" "%target_FPS%" "%Input_subdir%" "%Output_dir%" "%inp_pause%" "%Req_frames%" "%VRAM%" "%SLOWMO%" "%rec_orig_detail%" "%Noise%" "%DETAIL%"
+    call "call_AI" "%Sel_Model%" "%Scale_factor%" "%Inter_model%" "%orig_FPS%" "%target_FPS%" "%Input_subdir%" "%Output_dir%" "%inp_pause%" "%Req_frames%" "%VRAM%" "%SLOWMO%" "%Rec_orig_detail%" "%Noise%" "%Details%"
 ) else (
     D:
     echo THE END!
